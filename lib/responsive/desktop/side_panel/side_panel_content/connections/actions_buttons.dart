@@ -21,8 +21,8 @@ class ActionsButtons extends StatelessWidget {
         TactileButton(
           scale: 1.05,
           child: Container(
-            height: 3.5.h(context),
-            width: 4.h(context),
+            height: max(2, 3.5.h(context)),
+            width: 2.w(context),
 
             // Gradient styling to highlight this as the main action
             decoration: BoxDecoration(
@@ -74,8 +74,8 @@ class ActionsButtons extends StatelessWidget {
           child: TactileButton(
             scale: 1.05,
             child: Container(
-              height: 3.5.h(context),
-              width: 4.h(context),
+              height: max(2, 3.5.h(context)),
+              width: 2.w(context),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.all(
                   Radius.circular(1.5.w(context)),

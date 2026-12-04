@@ -11,6 +11,9 @@ class UserProvider with ChangeNotifier {
   bool _isOnline = false;
   bool get isOnline => _isOnline;
 
+  List<String> _userPids = [];
+  List get userPids => _userPids;
+
   void loadUsername(String? user) {
     if (user != null) {
       // _username = user.displayName ?? user.email?.split('@')[0] ?? '';
@@ -35,6 +38,11 @@ class UserProvider with ChangeNotifier {
 
   void updateUsername(String newName) {
     _username = newName;
+    notifyListeners();
+  }
+
+  void setUserPids(pids) {
+    _userPids = pids;
     notifyListeners();
   }
 }

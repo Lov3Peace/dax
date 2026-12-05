@@ -17,6 +17,7 @@ import 'util/providers/userProvider.dart';
 import 'responsive/desktop/routes/go_routes.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
+import 'package:flutter_application_1/util/providers/MessagesSocketIoProvider.dart';
 
 Future main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +34,7 @@ Future main() async {
         ChangeNotifierProvider(create: (_) => LocationServicesProvider()),
         ChangeNotifierProvider(create: (_) => FeedSocketIoProvider()),
         ChangeNotifierProvider(create: (_) => ConnectionsProvider()),
+        ChangeNotifierProvider(create: (_) => MessagesProvider()),
         ChangeNotifierProvider(
             create: (_) => ProfileProvider()..enableProfile()),
         // Add more providers as needed

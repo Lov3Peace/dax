@@ -193,3 +193,43 @@ export const getMessages = (socket) => {
     }
   });
 };
+
+// Typing Indicator
+export const typingIndicator = (socket) => {
+  socket.on("typing", async (receiver) => {
+    console.log("TYPING RECEIVED:", socket.data.username, receiver);
+    try {
+      const sender = socket.data.username;
+
+      if (
+        !sender ||
+        typeof receiver !== "string" ||
+        !receiver ||
+        sender === receiver
+      )
+        return;
+
+      const connection = await pgClient.query(
+        `
+        SELECT request_id
+        FROM users.connection_requests
+        WHERE status = 1
+        AND (
+          (sender_username = $1 AND receiver_username = $2)
+          OR
+          (sender_username = $2 AND receiver_username = $1)
+        )
+        `,
+        [sender, receiver],
+      );
+
+      if (!connection.rows.length) return;
+      console.log("TYPING FORWARDED:", sender, receiver);
+      io.to(`user: ${receiver}`).emit("userTyping", {
+        username: sender,
+      });
+    } catch (error) {
+      console.error("TYPING ERROR:", error);
+    }
+  });
+};

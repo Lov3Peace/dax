@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/util/socket_io/socket_io_client.dart';
+import 'dart:async';
 
 class Conversation {
   final String conversationId;
@@ -63,6 +64,13 @@ class MessagesProvider extends ChangeNotifier {
   List<Message> messages = [];
   String? activeConversationId;
 
+  // Typing indicators
+  final Map<String, Timer> _typingTimers = {};
+
+  bool isTyping(String username) {
+    return _typingTimers.containsKey(username);
+  }
+
   void enableMessages() {
     final socket = SocketIoClient.socket;
 
@@ -70,6 +78,7 @@ class MessagesProvider extends ChangeNotifier {
     socket.off("conversationMessages");
     socket.off("messageReceived");
     socket.off("messageError");
+    socket.off("userTyping");
 
     // Retrieve existing conversations
     socket.on("conversations", (data) {
@@ -78,6 +87,7 @@ class MessagesProvider extends ChangeNotifier {
             (item) => Conversation.fromJson(Map.from(item)),
           )
           .toList();
+
       print("CONVERSATIONS LOADED: ${conversations.length}");
       notifyListeners();
     });
@@ -101,6 +111,8 @@ class MessagesProvider extends ChangeNotifier {
         Map<String, dynamic>.from(data[0]),
       );
 
+      _typingTimers.remove(message.senderUsername)?.cancel();
+
       if (!messages.any(
         (existing) => existing.messageId == message.messageId,
       )) {
@@ -115,6 +127,25 @@ class MessagesProvider extends ChangeNotifier {
         socket.emit("getConversations");
       }
     });
+
+    // Receive typing indicators
+    socket.on("userTyping", (data) {
+      print("USER TYPING RECEIVED: $data");
+      final username = data[0]["username"] as String;
+
+      _typingTimers[username]?.cancel();
+
+      _typingTimers[username] = Timer(
+        const Duration(seconds: 3),
+        () {
+          _typingTimers.remove(username);
+          notifyListeners();
+        },
+      );
+
+      notifyListeners();
+    });
+
     // Messaging errors
     socket.on("messageError", (data) {
       print("MESSAGE ERROR: $data");
@@ -125,5 +156,21 @@ class MessagesProvider extends ChangeNotifier {
 
   void setActiveConversation(String? conversationId) {
     activeConversationId = conversationId;
+  }
+
+  @override
+  void dispose() {
+    SocketIoClient.socket.off("userTyping");
+    SocketIoClient.socket.off("conversations");
+    SocketIoClient.socket.off("conversationMessages");
+    SocketIoClient.socket.off("messageReceived");
+    SocketIoClient.socket.off("messageError");
+
+    for (final timer in _typingTimers.values) {
+      timer.cancel();
+    }
+
+    _typingTimers.clear();
+    super.dispose();
   }
 }

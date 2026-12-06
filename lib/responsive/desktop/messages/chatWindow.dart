@@ -27,6 +27,19 @@ class _ChatWindowState extends State<ChatWindow> {
   final TextEditingController _messageController = TextEditingController();
 
   late MessagesProvider messagesProvider;
+  DateTime? _lastTyping;
+
+  void onTyping(String value) {
+    if (value.trim().isEmpty || !SocketIoClient.socket.connected) return;
+
+    final now = DateTime.now();
+
+    if (_lastTyping == null ||
+        now.difference(_lastTyping!).inMilliseconds >= 1000) {
+      SocketIoClient.socket.emit("typing", widget.username);
+      _lastTyping = now;
+    }
+  }
 
   void sendMessage() {
     final content = _messageController.text.trim();
@@ -124,8 +137,6 @@ class _ChatWindowState extends State<ChatWindow> {
               ),
             ),
 
-            Divider(color: deckBorderColor, height: 1),
-
             // Message History
             Expanded(
               child: ListView.builder(
@@ -173,6 +184,24 @@ class _ChatWindowState extends State<ChatWindow> {
             ),
 
             Divider(color: deckBorderColor, height: 1),
+            // Typing Indicator
+            if (provider.isTyping(widget.username))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "${widget.username} is typing...",
+                    style: GoogleFonts.montserrat(
+                      fontSize: 10,
+                      color: Colors.white54,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+              ),
+
+            Divider(color: deckBorderColor, height: 1),
 
             // Message Input
             Padding(
@@ -182,6 +211,7 @@ class _ChatWindowState extends State<ChatWindow> {
                   Expanded(
                     child: TextField(
                       controller: _messageController,
+                      onChanged: onTyping,
                       onSubmitted: (_) => sendMessage(),
                       decoration: const InputDecoration(
                         hintText: "Type a message...",

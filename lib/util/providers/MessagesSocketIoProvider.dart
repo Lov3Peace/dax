@@ -61,6 +61,7 @@ class Message {
 class MessagesProvider extends ChangeNotifier {
   List<Conversation> conversations = [];
   List<Message> messages = [];
+  String? activeConversationId;
 
   void enableMessages() {
     final socket = SocketIoClient.socket;
@@ -90,18 +91,39 @@ class MessagesProvider extends ChangeNotifier {
           .toList();
 
       notifyListeners();
+
+      socket.emit("getConversations");
     });
 
     // Receive new messages
     socket.on("messageReceived", (data) {
-      socket.emit("getConversations");
-    });
+      final message = Message.fromJson(
+        Map<String, dynamic>.from(data[0]),
+      );
 
+      if (!messages.any(
+        (existing) => existing.messageId == message.messageId,
+      )) {
+        messages.add(message);
+      }
+
+      notifyListeners();
+
+      if (activeConversationId == message.conversationId) {
+        socket.emit("getMessages", message.conversationId);
+      } else {
+        socket.emit("getConversations");
+      }
+    });
     // Messaging errors
     socket.on("messageError", (data) {
       print("MESSAGE ERROR: $data");
     });
 
     socket.emit("getConversations");
+  }
+
+  void setActiveConversation(String? conversationId) {
+    activeConversationId = conversationId;
   }
 }

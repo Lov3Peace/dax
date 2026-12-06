@@ -10,6 +10,7 @@ import 'package:flutter_application_1/util/providers/ConnectionsSocketIoProvider
 import 'package:flutter_application_1/util/providers/MessagesSocketIoProvider.dart';
 
 import '../../../util/ui/CarbonCircleAvatar.dart';
+import 'chatWindow.dart';
 
 class Messages extends StatefulWidget {
   const Messages({super.key});
@@ -155,7 +156,29 @@ class _MessagesState extends State<Messages> {
                             child: InkWell(
                               hoverColor: Colors.white.withOpacity(0.05),
                               onTap: () {
-                                // Chat Window will open here.
+                                showDialog(
+                                  context: context,
+                                  barrierColor: Colors.transparent,
+                                  builder: (dialogContext) {
+                                    return Align(
+                                      alignment: Alignment.bottomRight,
+                                      child: Padding(
+                                        padding: EdgeInsets.only(
+                                          right: 12.5.w(context) + 10,
+                                          bottom: 10,
+                                        ),
+                                        child: ChatWindow(
+                                          conversationId:
+                                              conversation.conversationId,
+                                          username: conversation.username,
+                                          onClose: () {
+                                            Navigator.of(dialogContext).pop();
+                                          },
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
                               },
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(

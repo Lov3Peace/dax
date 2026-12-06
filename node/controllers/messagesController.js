@@ -145,6 +145,25 @@ export const getMessages = (socket) => {
         });
       }
 
+      // Mark incoming messages as read
+      await pgClient.query(
+        `
+        UPDATE messaging.messages m
+        SET read_at = NOW()
+        FROM messaging.conversations c
+        WHERE m.conversation_id = c.conversation_id
+          AND c.conversation_id = $1
+          AND (
+            c.participant_one = $2
+            OR c.participant_two = $2
+          )
+          AND m.sender_username != $2
+          AND m.read_at IS NULL
+        `,
+        [conversationId, username],
+      );
+
+      // Retrieve conversation history
       const result = await pgClient.query(
         `
         SELECT m.*

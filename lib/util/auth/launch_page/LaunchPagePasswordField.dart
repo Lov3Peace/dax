@@ -57,6 +57,7 @@ class LaunchPagePasswordField extends StatelessWidget {
           userProvider.saveUsername(res.body["username"]);
           userProvider.saveUserData(res.body);
           userProvider.setOnlineStatus(true);
+          userProvider.fetchUserPids(userProvider.username);
           var status = userProvider.isOnline;
           print("Online Status: $status");
           // Navigate to Dashboard
@@ -103,6 +104,7 @@ class LaunchPagePasswordField extends StatelessWidget {
                   userProvider.saveUsername(res.body["username"]);
                   userProvider.saveUserData(res.body);
                   userProvider.setOnlineStatus(true);
+                  userProvider.fetchUserPids(userProvider.username);
                   // Navigate to Dashboard
                   showDialog(
                       context: context,

@@ -5,7 +5,6 @@ import { logger } from "../log.js";
 import ProjectCategories from "../storage/models/projectCategory.js";
 import format from "pg-format";
 import categoriesJson from "../storage/models/projectCategories.json" with { type: "json" };
-import { QueryResult } from "pg";
 
 // Update Project Categories List on Server Startup
 export const updateProjectCategoriesCollection = async function() {
@@ -100,7 +99,7 @@ export const getProjectsCategoryAssets = async (req, res) => {
     // *ModelName*.find({}) returns all objects in the collection
     // const categories = await ProjectCategories.find({});
     try {
-        let query: QueryResult<any> = await pgClient.query(`select * from projects.categories`);
+        let query = await pgClient.query(`select * from projects.categories`);
         const categories = query.rows;
         console.log(categories);
         if (!categories) {
@@ -227,7 +226,8 @@ export const createNewProject = async (req, res) => {
 
 // Get Project IDs for User
 export const getProjectIds = async (req, res) => {
-    const username: string = req.username;
+    const username: string = req.query.username;
+    console.log(`Getting PIDs for Username: ${username}`);
 
     if (!username) return res.status(404).json("No Username Found");
 
@@ -235,16 +235,19 @@ export const getProjectIds = async (req, res) => {
 
         await pgClient.query("BEGIN");
         const pidQuery = format("select id from %I.%I where $1 = ANY(teammates) or username = $1", "projects", "posts");
-        const pids = await pgClient.query(pidQuery, [username]);
+        const pidsResult = await pgClient.query(pidQuery, [username]);
+        const pidsRows: any[] = pidsResult.rows;
+        const pids = pidsRows.map((pid) => pid.id);
         await pgClient.query("COMMIT");
+
+        return res.status(200).json({ "pids": pids });
 
     } catch (e) {
         await pgClient.query("ROLLBACK");
         logger.error(`Unable to query for user's PIDs: ${e}`)
-        return res.status(500).json()
+        return res.status(500).json({ "error": `Unable to Get Project PID: ${e}` })
     }
 
-    return res.status(200).json()
 
 
 }

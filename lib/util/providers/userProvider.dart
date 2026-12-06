@@ -1,6 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
+import 'package:http/browser_client.dart' as httpClient;
+
+import '../../main.dart';
 
 class UserProvider with ChangeNotifier {
+  final client = httpClient.BrowserClient()..withCredentials = true;
+
   String _username = '';
 
   String get username => _username;
@@ -44,6 +52,18 @@ class UserProvider with ChangeNotifier {
   void setUserPids(pids) {
     _userPids = pids;
     notifyListeners();
+  }
+
+  Future fetchUserPids(username) async {
+    final userPidsEndpoint =
+        Uri.parse("$hostname/api/userPids?username=$username");
+    try {
+      final res = await client.get(userPidsEndpoint);
+      final body = jsonDecode(res.body);
+      _userPids = body.pids;
+    } catch (e) {
+      logger.e("Unable to Fetch User PIDs from API: $e");
+    }
   }
 }
 

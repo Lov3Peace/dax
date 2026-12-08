@@ -132,8 +132,7 @@ export const getConversations = (socket) => {
     }
   });
 };
-
-// Get Conversation Messages
+// Get User Messages
 export const getMessages = (socket) => {
   socket.on("getMessages", async (conversationId) => {
     try {
@@ -146,22 +145,29 @@ export const getMessages = (socket) => {
       }
 
       // Mark incoming messages as read
-      await pgClient.query(
+      const readMessages = await pgClient.query(
         `
         UPDATE messaging.messages m
         SET read_at = NOW()
         FROM messaging.conversations c
         WHERE m.conversation_id = c.conversation_id
           AND c.conversation_id = $1
-          AND (
-            c.participant_one = $2
-            OR c.participant_two = $2
-          )
+          AND (c.participant_one = $2 OR c.participant_two = $2)
           AND m.sender_username != $2
           AND m.read_at IS NULL
+        RETURNING m.message_id, m.sender_username, m.read_at
         `,
         [conversationId, username],
       );
+
+      // Notify original senders
+      for (const message of readMessages.rows) {
+        io.to(`user: ${message.sender_username}`).emit("messagesRead", {
+          conversation_id: conversationId,
+          message_id: message.message_id,
+          read_at: message.read_at,
+        });
+      }
 
       // Retrieve conversation history
       const result = await pgClient.query(
@@ -171,10 +177,7 @@ export const getMessages = (socket) => {
         JOIN messaging.conversations c
           ON m.conversation_id = c.conversation_id
         WHERE c.conversation_id = $1
-          AND (
-            c.participant_one = $2
-            OR c.participant_two = $2
-          )
+          AND (c.participant_one = $2 OR c.participant_two = $2)
         ORDER BY m.message_id ASC
         `,
         [conversationId, username],

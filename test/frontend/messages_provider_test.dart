@@ -324,6 +324,118 @@ void main() {
   });
 
   // ========================================
+  // READ RECEIPTS
+  // ========================================
+
+  group('Read Receipts', () {
+    late FakeSocket socket;
+    late MessagesProvider provider;
+
+    setUp(() {
+      socket = FakeSocket();
+      provider = MessagesProvider(socket: socket);
+      provider.enableMessages();
+    });
+
+    tearDown(() {
+      provider.dispose();
+    });
+
+    test('Registers read receipt listener', () {
+      expect(
+        socket.handlers.containsKey('messagesRead'),
+        isTrue,
+      );
+    });
+
+    test('Updates message read status and notifies listeners', () {
+      socket.receive('messageReceived', [
+        messageJson(),
+      ]);
+
+      expect(provider.messages.first.readAt, isNull);
+
+      int notifications = 0;
+
+      provider.addListener(() {
+        notifications++;
+      });
+
+      socket.receive('messagesRead', [
+        {
+          'message_id': 1,
+          'conversation_id': 10,
+          'read_at': '2026-12-07T20:01:00Z',
+        },
+      ]);
+
+      expect(
+        provider.messages.first.readAt,
+        DateTime.parse(
+          '2026-12-07T20:01:00Z',
+        ).toLocal(),
+      );
+
+      expect(notifications, 1);
+    });
+
+    test('Does not update unrelated messages', () {
+      final otherMessage = messageJson();
+      otherMessage['message_id'] = 2;
+
+      socket.receive('messageReceived', [
+        messageJson(),
+      ]);
+
+      socket.receive('messageReceived', [
+        otherMessage,
+      ]);
+
+      socket.receive('messagesRead', [
+        {
+          'message_id': 1,
+          'conversation_id': 10,
+          'read_at': '2026-12-07T20:01:00Z',
+        },
+      ]);
+
+      expect(provider.messages[0].readAt, isNotNull);
+      expect(provider.messages[1].readAt, isNull);
+    });
+
+    test('Ignores receipts for unknown messages or conversations', () {
+      socket.receive('messageReceived', [
+        messageJson(),
+      ]);
+
+      int notifications = 0;
+
+      provider.addListener(() {
+        notifications++;
+      });
+
+      socket.receive('messagesRead', [
+        {
+          'message_id': 999,
+          'conversation_id': 10,
+          'read_at': '2026-12-07T20:01:00Z',
+        },
+      ]);
+
+      socket.receive('messagesRead', [
+        {
+          'message_id': 1,
+          'conversation_id': 999,
+          'read_at': '2026-12-07T20:01:00Z',
+        },
+      ]);
+
+      expect(provider.messages.first.readAt, isNull);
+      expect(notifications, 0);
+    });
+  });
+
+  // ========================================
   // PROVIDER CLEANUP
   // ========================================
 
@@ -354,3 +466,4 @@ void main() {
     });
   });
 }
+

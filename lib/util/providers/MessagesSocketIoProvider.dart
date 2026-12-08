@@ -35,7 +35,7 @@ class Message {
   final String senderUsername;
   final String content;
   final DateTime timestamp;
-  final DateTime? readAt;
+  DateTime? readAt;
 
   Message({
     required this.messageId,
@@ -68,7 +68,9 @@ class MessagesProvider extends ChangeNotifier {
 
   List<Conversation> conversations = [];
   List<Message> messages = [];
-  String? activeConversationId; // Typing indicators
+  String? activeConversationId;
+
+  // Typing indicators
   final Map<String, Timer> _typingTimers = {};
 
   bool isTyping(String username) {
@@ -83,6 +85,7 @@ class MessagesProvider extends ChangeNotifier {
     socket.off("messageReceived");
     socket.off("messageError");
     socket.off("userTyping");
+    socket.off("messagesRead");
 
     // Retrieve existing conversations
     socket.on("conversations", (data) {
@@ -131,6 +134,25 @@ class MessagesProvider extends ChangeNotifier {
       }
     });
 
+    // Receive read receipts
+    socket.on("messagesRead", (data) {
+      final receipt = data[0];
+
+      final messageId = receipt["message_id"].toString();
+      final conversationId = receipt["conversation_id"].toString();
+
+      final readAt = DateTime.parse(receipt["read_at"]).toLocal();
+
+      for (final message in messages) {
+        if (message.messageId == messageId &&
+            message.conversationId == conversationId) {
+          message.readAt = readAt;
+          notifyListeners();
+          break;
+        }
+      }
+    });
+
     // Receive typing indicators
     socket.on("userTyping", (data) {
       final username = data[0]["username"] as String;
@@ -167,6 +189,7 @@ class MessagesProvider extends ChangeNotifier {
     _socket.off("conversationMessages");
     _socket.off("messageReceived");
     _socket.off("messageError");
+    _socket.off("messagesRead");
 
     for (final timer in _typingTimers.values) {
       timer.cancel();
@@ -176,3 +199,4 @@ class MessagesProvider extends ChangeNotifier {
     super.dispose();
   }
 }
+

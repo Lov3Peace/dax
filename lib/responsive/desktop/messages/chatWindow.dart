@@ -101,6 +101,11 @@ class _ChatWindowState extends State<ChatWindow> {
         )
         .toList();
 
+    // Identify the latest outgoing message
+    final lastSentIndex = messages.lastIndexWhere(
+      (message) => message.senderUsername == username,
+    );
+
     return Material(
       color: Colors.transparent,
       child: Container(
@@ -144,37 +149,81 @@ class _ChatWindowState extends State<ChatWindow> {
                 reverse: true,
                 itemCount: messages.length,
                 itemBuilder: (context, index) {
-                  final message = messages[messages.length - 1 - index];
+                  final messageIndex = messages.length - 1 - index;
+                  final message = messages[messageIndex];
                   final isMine = message.senderUsername == username;
+
+                  final showReceipt = isMine && messageIndex == lastSentIndex;
 
                   return Align(
                     alignment:
                         isMine ? Alignment.centerRight : Alignment.centerLeft,
-                    child: Container(
-                      constraints: const BoxConstraints(maxWidth: 220),
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: isMine
-                            ? Colors.purple.withOpacity(0.25)
-                            : Colors.white.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: isMine
+                            ? CrossAxisAlignment.end
+                            : CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            message.content,
-                            style: GoogleFonts.montserrat(fontSize: 12),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            DateFormat('h:mm a').format(message.timestamp),
-                            style: GoogleFonts.montserrat(
-                              fontSize: 9,
-                              color: Colors.white38,
+                          Container(
+                            constraints: const BoxConstraints(maxWidth: 220),
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: isMine
+                                  ? Colors.purple.withOpacity(0.25)
+                                  : Colors.white.withOpacity(0.08),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  message.content,
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  DateFormat('h:mm a')
+                                      .format(message.timestamp),
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: 9,
+                                    color: Colors.white38,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
+
+                          // Read Receipt
+                          if (showReceipt)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: 4,
+                                right: 2,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    message.readAt != null
+                                        ? Icons.done_all
+                                        : Icons.done,
+                                    size: 12,
+                                    color: Colors.white54,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    message.readAt != null ? "Read" : "Sent",
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 9,
+                                      color: Colors.white54,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -184,6 +233,7 @@ class _ChatWindowState extends State<ChatWindow> {
             ),
 
             Divider(color: deckBorderColor, height: 1),
+
             // Typing Indicator
             if (provider.isTyping(widget.username))
               Padding(

@@ -427,6 +427,160 @@ test("getMessages handles database errors", async () => {
 });
 
 // ========================================
+// READ RECEIPTS
+// ========================================
+
+test("getMessages sends read receipts to the original sender", async () => {
+  const socket = createSocket();
+  getMessages(socket);
+
+  const readAt = "2026-12-07T20:01:00Z";
+
+  pgClient.query.mock.mockImplementation(async (sql) => {
+    if (sql.includes("UPDATE messaging.messages")) {
+      return {
+        rows: [
+          {
+            message_id: "1",
+            sender_username: "asdf",
+            read_at: readAt,
+          },
+        ],
+      };
+    }
+
+    if (sql.includes("SELECT m.*")) {
+      return { rows: [] };
+    }
+
+    throw new Error("Unexpected SQL query");
+  });
+
+  const handler = socket.on.mock.calls[0].arguments[1];
+
+  await handler("10");
+
+  assert.equal(io.to.mock.callCount(), 1);
+  assert.equal(io.emit.mock.callCount(), 1);
+
+  assert.deepEqual(io.to.mock.calls[0].arguments, ["user: asdf"]);
+
+  assert.deepEqual(io.emit.mock.calls[0].arguments, [
+    "messagesRead",
+    {
+      conversation_id: "10",
+      message_id: "1",
+      read_at: readAt,
+    },
+  ]);
+});
+
+test("getMessages does not emit receipts when no messages are newly read", async () => {
+  const socket = createSocket();
+  getMessages(socket);
+
+  const handler = socket.on.mock.calls[0].arguments[1];
+
+  await handler("10");
+
+  assert.equal(pgClient.query.mock.callCount(), 2);
+  assert.equal(io.to.mock.callCount(), 0);
+  assert.equal(io.emit.mock.callCount(), 0);
+
+  assert.deepEqual(socket.emit.mock.calls[0].arguments, [
+    "conversationMessages",
+    {
+      conversation_id: "10",
+      messages: [],
+    },
+  ]);
+});
+
+test("getMessages emits receipts for multiple newly read messages", async () => {
+  const socket = createSocket();
+  getMessages(socket);
+
+  const readAt = "2026-12-07T20:01:00Z";
+
+  const readMessages = [
+    {
+      message_id: "1",
+      sender_username: "asdf",
+      read_at: readAt,
+    },
+    {
+      message_id: "2",
+      sender_username: "asdf",
+      read_at: readAt,
+    },
+  ];
+
+  pgClient.query.mock.mockImplementation(async (sql) => {
+    if (sql.includes("UPDATE messaging.messages")) {
+      return { rows: readMessages };
+    }
+
+    if (sql.includes("SELECT m.*")) {
+      return { rows: [] };
+    }
+
+    throw new Error("Unexpected SQL query");
+  });
+
+  const handler = socket.on.mock.calls[0].arguments[1];
+
+  await handler("10");
+
+  assert.equal(io.to.mock.callCount(), 2);
+  assert.equal(io.emit.mock.callCount(), 2);
+
+  for (let i = 0; i < readMessages.length; i++) {
+    assert.deepEqual(io.to.mock.calls[i].arguments, ["user: asdf"]);
+
+    assert.deepEqual(io.emit.mock.calls[i].arguments, [
+      "messagesRead",
+      {
+        conversation_id: "10",
+        message_id: readMessages[i].message_id,
+        read_at: readAt,
+      },
+    ]);
+  }
+});
+
+test("getMessages restricts read receipts to authorized conversations", async () => {
+  const socket = createSocket("UnauthorizedUser");
+  getMessages(socket);
+
+  const handler = socket.on.mock.calls[0].arguments[1];
+
+  await handler("10");
+
+  assert.equal(pgClient.query.mock.callCount(), 2);
+
+  const [sql, params] = pgClient.query.mock.calls[0].arguments;
+
+  assert.match(sql, /c\.participant_one = \$2 OR c\.participant_two = \$2/);
+
+  assert.match(sql, /m\.sender_username != \$2/);
+  assert.match(sql, /m\.read_at IS NULL/);
+  assert.match(sql, /RETURNING m\.message_id/);
+
+  assert.deepEqual(params, ["10", "UnauthorizedUser"]);
+
+  assert.equal(io.to.mock.callCount(), 0);
+  assert.equal(io.emit.mock.callCount(), 0);
+
+  assert.deepEqual(socket.emit.mock.calls[0].arguments, [
+    "conversationMessages",
+    {
+      conversation_id: "10",
+      messages: [],
+    },
+  ]);
+});
+
+// ========================================
 // TYPING INDICATOR
 // ========================================
 

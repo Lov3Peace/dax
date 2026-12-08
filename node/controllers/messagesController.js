@@ -197,7 +197,6 @@ export const getMessages = (socket) => {
 // Typing Indicator
 export const typingIndicator = (socket) => {
   socket.on("typing", async (receiver) => {
-    console.log("TYPING RECEIVED:", socket.data.username, receiver);
     try {
       const sender = socket.data.username;
 
@@ -224,7 +223,6 @@ export const typingIndicator = (socket) => {
       );
 
       if (!connection.rows.length) return;
-      console.log("TYPING FORWARDED:", sender, receiver);
       io.to(`user: ${receiver}`).emit("userTyping", {
         username: sender,
       });

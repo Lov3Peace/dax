@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/util/socket_io/socket_io_client.dart';
 import 'dart:async';
+import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class Conversation {
   final String conversationId;
@@ -60,11 +61,14 @@ class Message {
 }
 
 class MessagesProvider extends ChangeNotifier {
+  final IO.Socket _socket;
+
+  MessagesProvider({IO.Socket? socket})
+      : _socket = socket ?? SocketIoClient.socket;
+
   List<Conversation> conversations = [];
   List<Message> messages = [];
-  String? activeConversationId;
-
-  // Typing indicators
+  String? activeConversationId; // Typing indicators
   final Map<String, Timer> _typingTimers = {};
 
   bool isTyping(String username) {
@@ -72,7 +76,7 @@ class MessagesProvider extends ChangeNotifier {
   }
 
   void enableMessages() {
-    final socket = SocketIoClient.socket;
+    final socket = _socket;
 
     socket.off("conversations");
     socket.off("conversationMessages");
@@ -88,7 +92,6 @@ class MessagesProvider extends ChangeNotifier {
           )
           .toList();
 
-      print("CONVERSATIONS LOADED: ${conversations.length}");
       notifyListeners();
     });
 
@@ -130,7 +133,6 @@ class MessagesProvider extends ChangeNotifier {
 
     // Receive typing indicators
     socket.on("userTyping", (data) {
-      print("USER TYPING RECEIVED: $data");
       final username = data[0]["username"] as String;
 
       _typingTimers[username]?.cancel();
@@ -160,11 +162,11 @@ class MessagesProvider extends ChangeNotifier {
 
   @override
   void dispose() {
-    SocketIoClient.socket.off("userTyping");
-    SocketIoClient.socket.off("conversations");
-    SocketIoClient.socket.off("conversationMessages");
-    SocketIoClient.socket.off("messageReceived");
-    SocketIoClient.socket.off("messageError");
+    _socket.off("userTyping");
+    _socket.off("conversations");
+    _socket.off("conversationMessages");
+    _socket.off("messageReceived");
+    _socket.off("messageError");
 
     for (final timer in _typingTimers.values) {
       timer.cancel();

@@ -26,6 +26,13 @@ import {
   updateUserSkills,
   updateUserGoals,
 } from "./controllers/userController.js";
+
+import {
+  sendMessage,
+  getConversations,
+  getMessages,
+  typingIndicator,
+} from "./controllers/messagesController.js";
 // used for env variables
 dotenv.config();
 
@@ -113,6 +120,14 @@ io.on("connection", (socket) => {
   rejectConnectionRequest(socket);
   // User Remove Existing Connections
   removeConnection(socket);
+  // Send Message
+  sendMessage(socket);
+  // Get User Conversations
+  getConversations(socket);
+  // Get Conversation Messages
+  getMessages(socket);
+  // Typing Indicator
+  typingIndicator(socket);
 });
 
 // Create Postgres Database Pool

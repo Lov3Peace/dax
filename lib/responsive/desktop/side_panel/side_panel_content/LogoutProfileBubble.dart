@@ -238,6 +238,9 @@ class _LogoutProfileBubbleState extends State<LogoutProfileBubble> {
                               print(
                                   "Socket after logout: ${SocketIoClient.socket.connected}");
                               _userProvider.setOnlineStatus(false);
+                              _userProvider.userPids.clear();
+                              _userProvider.updateUsername('');
+                              // SocketIoClient.socket.disconnect();
                               router.go("/launch");
                             }
                           },

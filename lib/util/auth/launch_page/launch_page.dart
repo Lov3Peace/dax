@@ -48,11 +48,7 @@ class _LaunchPageState extends State<LaunchPage> with AnimationMixin {
 
       print(res.success);
       if (res.success == true && res.body["rememberMe"] == "true") {
-        userProvider.saveUsername(res.body["username"]);
-        userProvider.saveUserData(res.body);
-        userProvider.setOnlineStatus(true);
-        var status = userProvider.isOnline;
-        print("Online Status: $status");
+        userProvider.initUserData(res);
 
         showDialog(
             context: context,

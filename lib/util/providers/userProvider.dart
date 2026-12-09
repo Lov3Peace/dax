@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
+import 'package:flutter_application_1/util/socket_io/socket_io_client.dart';
 import 'package:http/browser_client.dart' as httpClient;
-
 import '../../main.dart';
 
 class UserProvider with ChangeNotifier {
@@ -60,10 +60,26 @@ class UserProvider with ChangeNotifier {
     try {
       final res = await client.get(userPidsEndpoint);
       final body = jsonDecode(res.body);
-      _userPids = body.pids;
+      final pids = body.pids;
+      setUserPids(pids); // this notifies listeners
     } catch (e) {
       logger.e("Unable to Fetch User PIDs from API: $e");
     }
+  }
+
+  void initUserData(res) {
+    saveUsername(res.body["username"]);
+    saveUserData(res.body);
+    setOnlineStatus(true);
+    fetchUserPids(_username);
+    if (userPids.isNotEmpty) {
+      for (final pid in userPids) {
+        SocketIoClient.socket.emit("joinProjectRoom", pid);
+        SocketIoClient.socket.emit("getProjectFeed", pid);
+      }
+    }
+    print("Online Status: $isOnline");
+    notifyListeners();
   }
 }
 

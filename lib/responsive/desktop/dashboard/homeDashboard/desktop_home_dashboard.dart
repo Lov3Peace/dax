@@ -54,11 +54,15 @@ class _DesktopDashboardState extends State<DesktopDashboard> {
 
     // Get Feed for Project on Home Dashboard (Feed widget is watching with context.watch())
     feedSocketIoProvider = context.read<FeedSocketIoProvider>();
-    feedSocketIoProvider.joinProjectRoom(1);
     feedSocketIoProvider.enableFeed();
-    SocketIoClient.socket.emit("getProjectFeed", 1);
 
     _userProvider = context.read<UserProvider>();
+    if (_userProvider.userPids.isNotEmpty) {
+      for (final pid in _userProvider.userPids) {
+        feedSocketIoProvider.joinProjectRoom(pid);
+        SocketIoClient.socket.emit("getProjectFeed", pid);
+      }
+    }
 
 // Enable User Connections
     connectionProvider = context.read<ConnectionsProvider>();

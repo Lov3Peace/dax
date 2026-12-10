@@ -36,7 +36,6 @@ const userSchema = new mongoose.Schema({
         enum: ["dark", "light", "system"],
         default: "dark",
       },
-      accentColor: { type: String, default: "purple" },
       density: { type: String, default: "compact" },
       animations: { type: Boolean, default: true },
     },

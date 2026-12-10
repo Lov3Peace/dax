@@ -63,7 +63,7 @@ test("Missing preferences receive default values", () => {
   });
 
   assert.equal(user.settings.appearance.theme, "light");
-  assert.equal(user.settings.appearance.accentColor, "purple");
+  assert.equal(user.settings.appearance.density, "compact");
   assert.equal(user.settings.general.language, "en");
 });
 

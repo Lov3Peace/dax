@@ -78,17 +78,15 @@ class MessagesProvider extends ChangeNotifier {
   }
 
   void enableMessages() {
-    final socket = _socket;
-
-    socket.off("conversations");
-    socket.off("conversationMessages");
-    socket.off("messageReceived");
-    socket.off("messageError");
-    socket.off("userTyping");
-    socket.off("messagesRead");
+    _socket.off("conversations");
+    _socket.off("conversationMessages");
+    _socket.off("messageReceived");
+    _socket.off("messageError");
+    _socket.off("userTyping");
+    _socket.off("messagesRead");
 
     // Retrieve existing conversations
-    socket.on("conversations", (data) {
+    _socket.on("conversations", (data) {
       conversations = (data[0] as List)
           .map(
             (item) => Conversation.fromJson(Map.from(item)),
@@ -99,7 +97,7 @@ class MessagesProvider extends ChangeNotifier {
     });
 
     // Retrieve conversation history
-    socket.on("conversationMessages", (data) {
+    _socket.on("conversationMessages", (data) {
       messages = (data[0]["messages"] as List)
           .map(
             (item) => Message.fromJson(Map.from(item)),
@@ -108,11 +106,11 @@ class MessagesProvider extends ChangeNotifier {
 
       notifyListeners();
 
-      socket.emit("getConversations");
+      _socket.emit("getConversations");
     });
 
     // Receive new messages
-    socket.on("messageReceived", (data) {
+    _socket.on("messageReceived", (data) {
       final message = Message.fromJson(
         Map<String, dynamic>.from(data[0]),
       );
@@ -128,14 +126,14 @@ class MessagesProvider extends ChangeNotifier {
       notifyListeners();
 
       if (activeConversationId == message.conversationId) {
-        socket.emit("getMessages", message.conversationId);
+        _socket.emit("getMessages", message.conversationId);
       } else {
-        socket.emit("getConversations");
+        _socket.emit("getConversations");
       }
     });
 
     // Receive read receipts
-    socket.on("messagesRead", (data) {
+    _socket.on("messagesRead", (data) {
       final receipt = data[0];
 
       final messageId = receipt["message_id"].toString();
@@ -154,7 +152,7 @@ class MessagesProvider extends ChangeNotifier {
     });
 
     // Receive typing indicators
-    socket.on("userTyping", (data) {
+    _socket.on("userTyping", (data) {
       final username = data[0]["username"] as String;
 
       _typingTimers[username]?.cancel();
@@ -171,11 +169,11 @@ class MessagesProvider extends ChangeNotifier {
     });
 
     // Messaging errors
-    socket.on("messageError", (data) {
+    _socket.on("messageError", (data) {
       print("MESSAGE ERROR: $data");
     });
 
-    socket.emit("getConversations");
+    _socket.emit("getConversations");
   }
 
   void setActiveConversation(String? conversationId) {
@@ -199,4 +197,3 @@ class MessagesProvider extends ChangeNotifier {
     super.dispose();
   }
 }
-

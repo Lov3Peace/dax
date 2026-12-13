@@ -29,6 +29,8 @@ import 'package:provider/provider.dart';
 import 'package:supercharged/supercharged.dart';
 import 'package:weather/weather.dart';
 
+import '../../../../util/providers/MessagesSocketIoProvider.dart';
+
 //import 'package:responsive_framework/responsive_framework.dart';
 
 class DesktopDashboard extends StatefulWidget {
@@ -65,6 +67,18 @@ class _DesktopDashboardState extends State<DesktopDashboard> {
     logger.i("INIT USERNAME: ${_userProvider.username}");
     logger.i("INIT SOCKET CONNECTED: ${SocketIoClient.socket.connected}");
     connectionProvider.enableConnections(_userProvider.username);
+
+    // Enable User Messages
+    final messagesProvider = context.read<MessagesProvider>();
+
+    if (SocketIoClient.socket.connected) {
+      messagesProvider.enableMessages();
+    } else {
+      SocketIoClient.socket.once("connect", (_) {
+        messagesProvider.enableMessages();
+      });
+    }
+
     super.initState();
   }
 

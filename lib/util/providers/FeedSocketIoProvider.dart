@@ -1,6 +1,7 @@
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/ProjectFeedPost.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
+import 'package:intl/intl.dart';
 
 class FeedSocketIoProvider extends ChangeNotifier {
   List<Widget> projectFeed = [];
@@ -27,7 +28,9 @@ class FeedSocketIoProvider extends ChangeNotifier {
       for (int i = 0; i < feed[0].length; i++) {
         projectFeed.add(ProjectFeedPost(
           username: feed[0][i]["username"],
-          timestamp: feed[0][i]["display_timestamp"].toString(),
+          timestamp: DateFormat('MMMM, dd h:mm a').format(
+            DateTime.parse(feed[0][i]["timestamp"].toString()).toLocal(),
+          ),
           content: feed[0][i]["content"]["text"],
         ));
       }
@@ -40,7 +43,9 @@ class FeedSocketIoProvider extends ChangeNotifier {
       projectFeed = [
         ProjectFeedPost(
           username: update[0]["username"],
-          timestamp: update[0]["display_timestamp"].toString(),
+          timestamp: DateFormat('MMMM, dd h:mm a').format(
+            DateTime.parse(update[0]["timestamp"].toString()).toLocal(),
+          ),
           content: update[0]["content"]["text"],
         ),
         ...projectFeed

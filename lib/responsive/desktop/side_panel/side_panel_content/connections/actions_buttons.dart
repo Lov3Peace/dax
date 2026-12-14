@@ -6,10 +6,13 @@ class ActionsButtons extends StatelessWidget {
   final String requestId;
 
   final void Function(String) onRemoveConnection;
+  final VoidCallback onMessage;
+
   const ActionsButtons({
     super.key,
     required this.requestId,
     required this.onRemoveConnection,
+    required this.onMessage,
   });
 
   @override
@@ -19,12 +22,11 @@ class ActionsButtons extends StatelessWidget {
       children: [
         // Primary action: opens chat / messaging interaction
         TactileButton(
+          onTap: onMessage,
           scale: 1.05,
           child: Container(
             height: max(2, 3.5.h(context)),
             width: 2.w(context),
-
-            // Gradient styling to highlight this as the main action
             decoration: BoxDecoration(
               borderRadius: BorderRadius.all(
                 Radius.circular(1.5.w(context)),
@@ -33,14 +35,12 @@ class ActionsButtons extends StatelessWidget {
                 colors: [purp, Colors.purple.shade300],
               ),
             ),
-
             child: Icon(
               Ionicons.chatbubble_sharp,
               size: 2.h(context),
             ),
           ),
         ),
-
         // Spacing between action buttons
         SizedBox(width: .5.h(context)),
 

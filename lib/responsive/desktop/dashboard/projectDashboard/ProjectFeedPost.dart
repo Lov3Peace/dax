@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/responsive/desktop/desk_decks.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/ui/CarbonCircleAvatar.dart';
-import 'package:flutter_application_1/util/ui/tactile_button.dart';
 import 'package:readmore/readmore.dart';
 
 class ProjectFeedPost extends StatefulWidget {

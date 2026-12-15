@@ -1,15 +1,20 @@
 import 'dart:math' as math;
 
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter_animation_progress_bar/flutter_animation_progress_bar.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/projectDashFeed.dart';
 import 'package:flutter_application_1/responsive/desktop/desk_decks.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
+import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/providers/userProvider.dart';
 import 'package:flutter_application_1/util/ui/ShimmerButton.dart';
 import 'package:flutter_application_1/util/ui/gradient_label.dart';
+import 'package:flutter_application_1/util/ui/pillButton.dart';
 import 'package:flutter_application_1/util/ui/tactile_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
+import 'package:provider/provider.dart';
 
 class MyProjectsMiniDashDeck extends StatefulWidget {
   MyProjectsMiniDashDeck({super.key, this.height = 0, this.width = 0});
@@ -21,15 +26,89 @@ class MyProjectsMiniDashDeck extends StatefulWidget {
 }
 
 class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
+  late ProjectProvider _projectProvider;
+  late FeedSocketIoProvider feedSocketIoProvider;
+  List<DropdownMenuItem> _projectDropDownList = [];
+  String _projectTitleValue = "";
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    _projectProvider = context.read<ProjectProvider>();
+    // _projectProvider.projectTitles
+    //     .forEach((title) => _projectDropDownList.add(DropdownMenuItem(
+    //           child: Text(title),
+    //           value: title,
+    //         )));
+    _projectDropDownList = _projectProvider.projectTitles
+        .map((title) => DropdownMenuItem(
+              value: title,
+              child: Text(title),
+            ))
+        .toList();
+    if (_projectDropDownList.isNotEmpty) {
+      _projectTitleValue = _projectDropDownList.first.value;
+    }
   }
 
-  late FeedSocketIoProvider feedSocketIoProvider;
   @override
   Widget build(BuildContext context) {
+    if (_projectProvider.userPids.isEmpty) {
+      return BlurryContainer(
+          height: widget.height,
+          width: widget.width,
+          constraints: BoxConstraints(minWidth: 1000, minHeight: 450),
+          padding: EdgeInsets.all(max(20, 1.w(context))),
+          borderRadius: 1.5.w(context),
+          color: deckBackgroundColor,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              //
+              // My Project Heading, Open Button, More Actions
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "My Projects",
+                    style: TextStyle(
+                        fontSize: max(headerlowerlimit, 4.sp(context)),
+                        fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              Divider(
+                endIndent: math.max(550, 50.w(context)),
+                color: const Color.fromRGBO(150, 150, 150, 0.50),
+                height: 10,
+              ),
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "You Aren't a Part of Any Projects Yet",
+                        style: TextStyle(fontSize: max(16, 4.sp(context))),
+                      ),
+                      SizedBox(height: max(20, 3.h(context))),
+                      PillButton(
+                          text: "Explore",
+                          onTap: () => context.push('/projects'),
+                          color1: red,
+                          color2: pink,
+                          width: 7.w(context),
+                          height: max(25, 3.w(context)),
+                          borderRadius: 50.w(context))
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ));
+    }
+    print("User PIDS: ${_projectProvider.userPids}");
     return Hero(
       tag: "projectDash",
       child: BlurryContainer(
@@ -56,6 +135,25 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                 Row(
                   spacing: max(10, 1.w(context)),
                   children: [
+                    DropdownButton2(
+                      items: _projectDropDownList,
+                      value: _projectTitleValue,
+                      onChanged: (selectedValue) {
+                        setState(() {
+                          _projectTitleValue = selectedValue;
+                        });
+                      },
+                      style: TextStyle(fontSize: 3.sp(context), color: white),
+                      dropdownStyleData: DropdownStyleData(
+                          maxHeight: 15.w(context),
+                          decoration: BoxDecoration(
+                            borderRadius:
+                                BorderRadius.all(Radius.circular(1.w(context))),
+                            border: Border.all(
+                              color: deckBorderColor,
+                            ),
+                          )),
+                    ),
                     TactileButton(
                         onTap: () {
                           context.push("/projectDashboard");

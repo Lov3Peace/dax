@@ -6,6 +6,7 @@ import 'package:flutter_application_1/util/PopupDialog.dart';
 import 'package:flutter_application_1/util/auth/LoginRes.dart';
 import 'package:flutter_application_1/util/auth/launch_page/RiveLoadingAnimation.dart';
 import 'package:flutter_application_1/util/auth/registerForm.dart';
+import 'package:flutter_application_1/util/providers/projectProvider.dart';
 import 'package:flutter_application_1/util/providers/userAuthProvider.dart';
 import 'package:flutter_application_1/util/providers/userProvider.dart';
 import 'package:flutter_application_1/util/socket_io/socket_io_client.dart';
@@ -36,6 +37,7 @@ class LaunchPagePasswordField extends StatefulWidget {
 class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
   late UserProvider _userProvider;
   late UserAuthProvider _userAuthProvider;
+  late ProjectProvider _projectProvider;
 
   @override
   void initState() {
@@ -43,6 +45,7 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
     super.initState();
     _userProvider = context.read<UserProvider>();
     _userAuthProvider = context.read<UserAuthProvider>();
+    _projectProvider = context.read<ProjectProvider>();
   }
 
   @override
@@ -72,6 +75,8 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
               });
           widget.passwordFocusNode.requestFocus();
         } else {
+          _userProvider.initUserData(res);
+          _projectProvider.initProjectData(res);
           // Navigate to Dashboard
           showDialog(
               context: context,
@@ -112,6 +117,7 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
                   widget.passwordFocusNode.requestFocus();
                 } else {
                   _userProvider.initUserData(res);
+                  _projectProvider.initProjectData(res);
                   // Navigate to Dashboard
                   showDialog(
                       context: context,

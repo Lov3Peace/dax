@@ -7,6 +7,7 @@ import 'package:flutter_application_1/util/auth/LoginRes.dart';
 import 'package:flutter_application_1/util/auth/launch_page/LaunchPagePasswordField.dart';
 import 'package:flutter_application_1/util/auth/registerForm.dart';
 import 'package:flutter_application_1/util/imports.dart';
+import 'package:flutter_application_1/util/providers/projectProvider.dart';
 import 'package:flutter_application_1/util/ui/pillButton.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:rive/rive.dart';
@@ -41,6 +42,7 @@ class _LaunchPageState extends State<LaunchPage> with AnimationMixin {
     Future.microtask(() async {
       final userAuthProvider = context.read<UserAuthProvider>();
       final userProvider = context.read<UserProvider>();
+      final projectProvider = context.read<ProjectProvider>();
       final LoginRes res = await userAuthProvider.initLoginCheck();
 
       // check if widget still mounted (async gap)
@@ -48,7 +50,9 @@ class _LaunchPageState extends State<LaunchPage> with AnimationMixin {
 
       print(res.success);
       if (res.success == true && res.body["rememberMe"] == "true") {
+        logger.w("Initializing User Data!!");
         userProvider.initUserData(res);
+        projectProvider.initProjectData(res);
 
         showDialog(
             context: context,

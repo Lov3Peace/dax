@@ -10,6 +10,7 @@ import 'package:flutter_application_1/util/auth/registerForm.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/main.dart';
 import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
+import 'package:flutter_application_1/util/providers/projectProvider.dart';
 import 'package:flutter_application_1/util/ui/CarbonCircleAvatar.dart';
 import 'package:flutter_application_1/util/ui/pillButton.dart';
 import 'package:flutter_application_1/util/ui/tactile_button.dart';
@@ -44,10 +45,12 @@ class _LogoutProfileBubbleState extends State<LogoutProfileBubble> {
   double cancelButtonOpacity = 0;
 
   late UserProvider _userProvider;
+  late ProjectProvider _projectProvider;
   @override
   void initState() {
     super.initState();
     _userProvider = context.read<UserProvider>();
+    _projectProvider = context.read<ProjectProvider>();
   }
 
   @override
@@ -238,7 +241,7 @@ class _LogoutProfileBubbleState extends State<LogoutProfileBubble> {
                               print(
                                   "Socket after logout: ${SocketIoClient.socket.connected}");
                               _userProvider.setOnlineStatus(false);
-                              _userProvider.userPids.clear();
+                              _projectProvider.userPids.clear();
                               _userProvider.updateUsername('');
                               // SocketIoClient.socket.disconnect();
                               router.go("/launch");

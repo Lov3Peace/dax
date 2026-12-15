@@ -59,12 +59,6 @@ class _DesktopDashboardState extends State<DesktopDashboard> {
     feedSocketIoProvider.enableFeed();
 
     _userProvider = context.read<UserProvider>();
-    if (_userProvider.userPids.isNotEmpty) {
-      for (final pid in _userProvider.userPids) {
-        feedSocketIoProvider.joinProjectRoom(pid);
-        SocketIoClient.socket.emit("getProjectFeed", pid);
-      }
-    }
 
 // Enable User Connections
     connectionProvider = context.read<ConnectionsProvider>();

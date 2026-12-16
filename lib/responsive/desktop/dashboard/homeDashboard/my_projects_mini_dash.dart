@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -30,6 +31,8 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
   late FeedSocketIoProvider feedSocketIoProvider;
   List<DropdownMenuItem> _projectDropDownList = [];
   String _projectTitleValue = "";
+  var _currentProjectData;
+  List<Map<String, String>> _pidTitleMap = [];
 
   @override
   void initState() {
@@ -41,14 +44,18 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
     //           child: Text(title),
     //           value: title,
     //         )));
-    _projectDropDownList = _projectProvider.projectTitles
-        .map((title) => DropdownMenuItem(
-              value: title,
-              child: Text(title),
+    _projectDropDownList = _projectProvider.projectData
+        .map((project) => DropdownMenuItem(
+              value: project["title"],
+              child: Text(project["title"]),
             ))
         .toList();
     if (_projectDropDownList.isNotEmpty) {
-      _projectTitleValue = _projectDropDownList.first.value;
+      _currentProjectData = _projectProvider.projectData.first;
+      _pidTitleMap.addAll(_projectProvider.projectData
+          .map((project) => {project["title"]: project["id"]}));
+      // print(_currentProjectData);
+      _projectTitleValue = _pidTitleMap.first.values.first;
     }
   }
 
@@ -122,7 +129,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             //
-            // My Project Heading, Open Button, More Actions
+            // My Project Heading, Dropdown, Open Button, More Actions
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -141,6 +148,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                       onChanged: (selectedValue) {
                         setState(() {
                           _projectTitleValue = selectedValue;
+                          // _currentProjectData =
                         });
                       },
                       style: TextStyle(fontSize: 3.sp(context), color: white),
@@ -194,11 +202,13 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: GradientText(
-                        text: "Carbon",
+                        text: _currentProjectData["title"],
+                        // text: "Carbon",
                         gradients: const [pink, red],
-                        fontSize: max(headerlowerlimit, 6.sp(context)),
+                        fontSize: max(headerlowerlimit, 5.sp(context)),
                         fontWeight: FontWeight.bold,
-                        lineHeight: 1,
+                        lineHeight: 1.5,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),

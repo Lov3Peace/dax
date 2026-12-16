@@ -14,6 +14,8 @@ class ProjectProvider with ChangeNotifier {
   List<String> _userPids = [];
   List get userPids => _userPids;
   final client = httpClient.BrowserClient()..withCredentials = true;
+  List _projectsDataList = [];
+  List get projectData => _projectsDataList;
   List _projectTitles = [];
   List get projectTitles => _projectTitles;
 
@@ -71,8 +73,8 @@ class ProjectProvider with ChangeNotifier {
           headers: {"content-type": "application/json"},
           body: jsonEncode({"pids": _userPids}));
       final body = jsonDecode(res.body);
-      final List projectsData = body["res"];
-      setProjectTitles(projectsData);
+      _projectsDataList = body["res"];
+      setProjectTitles(_projectsDataList);
     } catch (e) {
       logger.e("Unable to Fetch Project Data by PIDs: $e");
     }

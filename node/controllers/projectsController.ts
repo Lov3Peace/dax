@@ -306,25 +306,31 @@ export const createProjectFeedPost = async (socket) => {
     const content = reqBody["content"];
     const event_type = reqBody["event_type"];
 
-    await pgClient.query("BEGIN");
-    // Insert New Post and Return It to Update Feed on Front End
-    let newPost = await pgClient.query(
-      format(
-        `INSERT INTO %I.%I (pid, username, event_type, content) VALUES ($1, $2, $3, $4) RETURNING username, timestamp, to_char(timestamp, 'FMMonth, DD FMHH12:MI AM') as display_timestamp, content`,
-        "projects",
-        "feeds",
-      ),
-      [pid, username, event_type, content],
-    );
-    newPost = newPost.rows[0];
-    console.log("Feed: ", newPost);
+    try {
+      await pgClient.query("BEGIN");
+      // Insert New Post and Return It to Update Feed on Front End
+      let newPost = await pgClient.query(
+        format(
+          `INSERT INTO %I.%I (pid, username, event_type, content) VALUES ($1, $2, $3, $4) RETURNING username, timestamp, to_char(timestamp, 'FMMonth, DD FMHH12:MI AM') as display_timestamp, content`,
+          "projects",
+          "feeds",
+        ),
+        [pid, username, event_type, content],
+      );
+      newPost = newPost.rows[0];
+      console.log("Feed: ", newPost);
 
-    await pgClient.query("COMMIT");
+      await pgClient.query("COMMIT");
 
-    console.log(`Emitting feedUpdate to Room: ${pid}...`);
-    ack();
-    // Emit to Specific Room
-    io.to(pid.toString()).emit("feedUpdate", newPost);
+      console.log(`Emitting feedUpdate to Room: ${pid}...`);
+      ack();
+      // Emit to Specific Room
+      io.to(pid.toString()).emit("feedUpdate", newPost);
+    } catch (e) {
+      await pgClient.query("ROLLBACK");
+      logger.error(`Error Creating New Project Feed Post: ${e}`);
+      console.log(`Error Creating New Project Feed Post: ${e}`);
+    }
   });
 };
 
@@ -336,18 +342,24 @@ export const getProjectFeed = (socket) => {
     console.log("Socket ID for getProjectFeed: ", socket.id, pid);
     console.log(`Retrieving Project Feed for PID: ${pid}`);
     // Query DB for Posts Based on PID
-    await pgClient.query("BEGIN");
-    const feed = await pgClient.query(
-      format(
-        `SELECT username, timestamp, to_char(timestamp,'FMMonth, DD FMHH12:MI AM') as display_timestamp, content from %I.%I where pid = $1 ORDER BY timestamp DESC LIMIT 20`,
-        "projects",
-        "feeds",
-      ),
-      [pid],
-    );
-    // console.log("Feed: ", feed.rows);
+    try {
+      await pgClient.query("BEGIN");
+      const feed = await pgClient.query(
+        format(
+          `SELECT username, timestamp, to_char(timestamp,'FMMonth, DD FMHH12:MI AM') as display_timestamp, content from %I.%I where pid = $1 ORDER BY timestamp DESC LIMIT 20`,
+          "projects",
+          "feeds",
+        ),
+        [pid],
+      );
+      // console.log("Feed: ", feed.rows);
 
-    await pgClient.query("COMMIT");
-    socket.emit("feedResponse", feed.rows);
+      await pgClient.query("COMMIT");
+      socket.emit("feedResponse", feed.rows);
+    } catch (e) {
+      await pgClient.query("ROLLBACK");
+      logger.error(`Error Querying for Project Feed: ${e}`);
+      console.log(`Error Querying for Project Feed: ${e}`);
+    }
   });
 };

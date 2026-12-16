@@ -270,18 +270,23 @@ export const getProjectFeed = (socket) => {
     console.log("Socket ID for getProjectFeed: ", socket.id, pid);
     console.log(`Retrieving Project Feed for PID: ${pid}`);
     // Query DB for Posts Based on PID
-    await pgClient.query("BEGIN");
-    const feed = await pgClient.query(
-      format(
-        `SELECT username, timestamp, to_char(timestamp,'FMMonth, DD FMHH12:MI AM') as display_timestamp, content from %I.%I where pid = $1 ORDER BY timestamp DESC LIMIT 20`,
-        "projects",
-        "feeds",
-      ),
-      [pid],
-    );
-    // console.log("Feed: ", feed.rows);
+    try {
+      await pgClient.query("BEGIN");
+      const feed = await pgClient.query(
+        format(
+          `SELECT username, timestamp, to_char(timestamp,'FMMonth, DD FMHH12:MI AM') as display_timestamp, content from %I.%I where pid = $1 ORDER BY timestamp DESC LIMIT 20`,
+          "projects",
+          "feeds",
+        ),
+        [pid],
+      );
+      // console.log("Feed: ", feed.rows);
 
-    await pgClient.query("COMMIT");
-    socket.emit("feedResponse", feed.rows);
+      await pgClient.query("COMMIT");
+      socket.emit("feedResponse", feed.rows);
+    } catch (e) {
+      await pgClient.query("ROLLBACK");
+      logger.error(`Error Querying for Project Feed: ${e}`);
+    }
   });
 };

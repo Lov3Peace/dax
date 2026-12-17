@@ -4,8 +4,8 @@ import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
 import 'package:intl/intl.dart';
 
 class FeedSocketIoProvider extends ChangeNotifier {
-  List<Widget> projectFeed = [];
-  List updatedFeed = [];
+  Map<String, List> projectFeeds = {};
+  Map<String, Widget> projectPost = {}; // {PID : Feed[]}
   bool showNewPostTextBox = false;
 
 //
@@ -22,17 +22,23 @@ class FeedSocketIoProvider extends ChangeNotifier {
     logger.i("Socket ID: ${SocketIoClient.socket.id}");
     //
     // Register Listener for Getting the Feed from Server
-    SocketIoClient.socket.on("feedResponse", (feed) {
-      projectFeed.clear();
-      // logger.e("Feed Response Received: $feed");
-      for (int i = 0; i < feed[0].length; i++) {
-        projectFeed.add(ProjectFeedPost(
-          username: feed[0][i]["username"],
-          timestamp: DateFormat('MMMM, dd h:mm a').format(
-            DateTime.parse(feed[0][i]["timestamp"].toString()).toLocal(),
-          ),
-          content: feed[0][i]["content"]["text"],
-        ));
+    SocketIoClient.socket.on("feedResponse", (res) {
+      // print("Incoming feed.rows: $res");
+      List feed = res[0];
+      if (feed.isNotEmpty) {
+        final pid = feed.first?["pid"];
+        feed = feed
+            .map((post) => ProjectFeedPost(
+                username: post["username"],
+                content: post["content"]["text"],
+                timestamp: post["timestamp"]))
+            .toList();
+        print("Feed After Map: $feed");
+        projectFeeds.addAll({pid: feed});
+        print("projectFeeds: $projectFeeds");
+
+        // logger.e("Feed Response Received: $feed");
+        print("Project Feeds: $projectFeeds");
       }
       notifyListeners();
     });
@@ -40,16 +46,18 @@ class FeedSocketIoProvider extends ChangeNotifier {
     // Register Listener for Getting a New Project Feed Post from Server (after someone posted)
     SocketIoClient.socket.on("feedUpdate", (update) {
       logger.i("Feed Update Received: $update");
-      projectFeed = [
-        ProjectFeedPost(
-          username: update[0]["username"],
-          timestamp: DateFormat('MMMM, dd h:mm a').format(
-            DateTime.parse(update[0]["timestamp"].toString()).toLocal(),
-          ),
-          content: update[0]["content"]["text"],
+      final post = update[0];
+      final pid = post["pid"];
+      // Map<String, List<ProjectFeedPost>>projectFeeds
+      // projectFeeds[pid].add(update);
+      projectFeeds["$pid"]?.add(ProjectFeedPost(
+        username: post["username"],
+        timestamp: DateFormat('MMMM, dd h:mm a').format(
+          DateTime.parse(post["timestamp"].toString()).toLocal(),
         ),
-        ...projectFeed
-      ];
+        content: post["content"]["text"],
+      ));
+      // projectFeeds.reversed;
       notifyListeners();
     });
   }

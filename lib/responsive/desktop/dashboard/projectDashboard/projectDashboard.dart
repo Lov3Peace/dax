@@ -13,6 +13,7 @@ import 'package:flutter_application_1/responsive/mobile/mob_artboard_page.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
 import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
+import 'package:flutter_application_1/util/providers/projectProvider.dart';
 import 'package:flutter_application_1/util/weather_date.dart';
 import 'package:provider/provider.dart';
 
@@ -30,6 +31,7 @@ ScrollController horizontalScrollController = ScrollController();
 class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
 // Feed Socket Initialization
   // late FeedSocketIoProvider feedSocketIoProvider;
+  late ProjectProvider _projectProvider;
 
   @override
   void initState() {
@@ -38,6 +40,7 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
 
   @override
   Widget build(BuildContext context) {
+    _projectProvider = context.watch<ProjectProvider>();
     return Scaffold(
       body: SingleChildScrollView(
         physics: AlwaysScrollableScrollPhysics(),
@@ -227,19 +230,16 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                                         children: [
                                                           Expanded(
                                                               child: Padding(
-                                                                  padding:
-                                                                      EdgeInsets
-                                                                          .fromLTRB(
-                                                                    0,
-                                                                    0.25.w(
-                                                                        context),
-                                                                    0.25.w(
-                                                                        context),
-                                                                    0.25.w(
-                                                                        context),
-                                                                  ),
-                                                                  child:
-                                                                      ProjectDashFeed())),
+                                                            padding: EdgeInsets
+                                                                .fromLTRB(
+                                                              0,
+                                                              0.25.w(context),
+                                                              0.25.w(context),
+                                                              0.25.w(context),
+                                                            ),
+                                                            child:
+                                                                ProjectDashFeed(),
+                                                          )),
                                                           Expanded(
                                                               child: Padding(
                                                             padding: EdgeInsets

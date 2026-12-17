@@ -30,37 +30,23 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
   late ProjectProvider _projectProvider;
   late FeedSocketIoProvider feedSocketIoProvider;
   List<DropdownMenuItem> _projectDropDownList = [];
-  String _projectTitleValue = "";
-  var _currentProjectData;
-  List<Map<String, String>> _pidTitleMap = [];
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     _projectProvider = context.read<ProjectProvider>();
-    // _projectProvider.projectTitles
-    //     .forEach((title) => _projectDropDownList.add(DropdownMenuItem(
-    //           child: Text(title),
-    //           value: title,
-    //         )));
-    _projectDropDownList = _projectProvider.projectData
-        .map((project) => DropdownMenuItem(
-              value: project["title"],
-              child: Text(project["title"]),
-            ))
-        .toList();
-    if (_projectDropDownList.isNotEmpty) {
-      _currentProjectData = _projectProvider.projectData.first;
-      _pidTitleMap.addAll(_projectProvider.projectData
-          .map((project) => {project["title"]: project["id"]}));
-      // print(_currentProjectData);
-      _projectTitleValue = _pidTitleMap.first.values.first;
-    }
   }
 
   @override
   Widget build(BuildContext context) {
+    _projectProvider = context.watch<ProjectProvider>();
+    _projectDropDownList = _projectProvider.projectsDataList
+        .map((project) => DropdownMenuItem(
+              value: project.id,
+              child: Text(project.title),
+            ))
+        .toList();
     if (_projectProvider.userPids.isEmpty) {
       return BlurryContainer(
           height: widget.height,
@@ -144,12 +130,9 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                   children: [
                     DropdownButton2(
                       items: _projectDropDownList,
-                      value: _projectTitleValue,
+                      value: _projectProvider.selectedProject?.id ?? "",
                       onChanged: (selectedValue) {
-                        setState(() {
-                          _projectTitleValue = selectedValue;
-                          // _currentProjectData =
-                        });
+                        _projectProvider.setSelectedProject(selectedValue);
                       },
                       style: TextStyle(fontSize: 3.sp(context), color: white),
                       dropdownStyleData: DropdownStyleData(
@@ -202,7 +185,8 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: GradientText(
-                        text: _currentProjectData["title"],
+                        text: _projectProvider.selectedProject?.title ??
+                            "No Project Found",
                         // text: "Carbon",
                         gradients: const [pink, red],
                         fontSize: max(headerlowerlimit, 5.sp(context)),

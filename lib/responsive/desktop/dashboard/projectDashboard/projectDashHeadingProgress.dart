@@ -2,8 +2,10 @@ import 'package:flutter_animation_progress_bar/flutter_animation_progress_bar.da
 import 'package:flutter_application_1/responsive/desktop/desk_decks.dart';
 import 'package:flutter_application_1/responsive/desktop/util/scaledButton.dart';
 import 'package:flutter_application_1/util/imports.dart';
+import 'package:flutter_application_1/util/providers/projectProvider.dart';
 import 'package:flutter_application_1/util/ui/pillButton.dart';
 import 'package:flutter_application_1/util/ui/tactile_button.dart';
+import 'package:provider/provider.dart';
 
 class ProjectDashHeadingProgress extends StatefulWidget {
   const ProjectDashHeadingProgress({super.key});
@@ -15,8 +17,11 @@ class ProjectDashHeadingProgress extends StatefulWidget {
 
 class _ProjectDashHeadingProgressState
     extends State<ProjectDashHeadingProgress> {
+  late ProjectProvider _projectProvider;
+
   @override
   Widget build(BuildContext context) {
+    _projectProvider = context.watch<ProjectProvider>();
     //
     // Project Title, Creators, Mission Statement, Progress Bar
     return Column(

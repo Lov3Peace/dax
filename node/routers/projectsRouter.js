@@ -2,8 +2,6 @@ import {
   getProjectsCategoryAssets,
   getProjectPosts,
   createNewProject,
-} from "../controllers/projectsController.js";
-import {
   getProjectIds,
   getProjectData,
 } from "../controllers/projectsController.ts";

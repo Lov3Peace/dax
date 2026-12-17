@@ -293,7 +293,7 @@ export const joinProjectRoom = (socket) => {
   socket.on("joinProjectRoom", (pid) => {
     socket.join(pid.toString());
     console.log(`Socket ${socket.id} Joined Room Successfully`);
-    socket.emit("roomJoined");
+    socket.emit("roomJoined", pid);
   });
 };
 
@@ -311,7 +311,7 @@ export const createProjectFeedPost = async (socket) => {
       // Insert New Post and Return It to Update Feed on Front End
       let newPost = await pgClient.query(
         format(
-          `INSERT INTO %I.%I (pid, username, event_type, content) VALUES ($1, $2, $3, $4) RETURNING username, timestamp, to_char(timestamp, 'FMMonth, DD FMHH12:MI AM') as display_timestamp, content`,
+          `INSERT INTO %I.%I (pid, username, event_type, content) VALUES ($1, $2, $3, $4) RETURNING pid, username, timestamp, to_char(timestamp, 'FMMonth, DD FMHH12:MI AM') as display_timestamp, content`,
           "projects",
           "feeds",
         ),
@@ -346,7 +346,7 @@ export const getProjectFeed = (socket) => {
       await pgClient.query("BEGIN");
       const feed = await pgClient.query(
         format(
-          `SELECT username, timestamp, to_char(timestamp,'FMMonth, DD FMHH12:MI AM') as display_timestamp, content from %I.%I where pid = $1 ORDER BY timestamp DESC LIMIT 20`,
+          `SELECT id, pid, username, timestamp, to_char(timestamp,'FMMonth, DD FMHH12:MI AM') as display_timestamp, content from %I.%I where pid = $1 ORDER BY timestamp DESC LIMIT 20`,
           "projects",
           "feeds",
         ),
@@ -355,6 +355,7 @@ export const getProjectFeed = (socket) => {
       // console.log("Feed: ", feed.rows);
 
       await pgClient.query("COMMIT");
+      console.log(`Feed Rows: ${feed.rows}`);
       socket.emit("feedResponse", feed.rows);
     } catch (e) {
       await pgClient.query("ROLLBACK");

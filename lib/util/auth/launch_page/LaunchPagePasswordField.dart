@@ -6,6 +6,7 @@ import 'package:flutter_application_1/util/PopupDialog.dart';
 import 'package:flutter_application_1/util/auth/LoginRes.dart';
 import 'package:flutter_application_1/util/auth/launch_page/RiveLoadingAnimation.dart';
 import 'package:flutter_application_1/util/auth/registerForm.dart';
+import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
 import 'package:flutter_application_1/util/providers/projectProvider.dart';
 import 'package:flutter_application_1/util/providers/userAuthProvider.dart';
 import 'package:flutter_application_1/util/providers/userProvider.dart';
@@ -38,6 +39,7 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
   late UserProvider _userProvider;
   late UserAuthProvider _userAuthProvider;
   late ProjectProvider _projectProvider;
+  late FeedSocketIoProvider _feedSocketIoProvider;
 
   @override
   void initState() {
@@ -46,6 +48,7 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
     _userProvider = context.read<UserProvider>();
     _userAuthProvider = context.read<UserAuthProvider>();
     _projectProvider = context.read<ProjectProvider>();
+    _feedSocketIoProvider = context.read<FeedSocketIoProvider>();
   }
 
   @override
@@ -76,6 +79,7 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
           widget.passwordFocusNode.requestFocus();
         } else {
           _userProvider.initUserData(res);
+          _feedSocketIoProvider.enableFeed();
           _projectProvider.initProjectData(res);
           // Navigate to Dashboard
           showDialog(
@@ -117,6 +121,7 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
                   widget.passwordFocusNode.requestFocus();
                 } else {
                   _userProvider.initUserData(res);
+                  _feedSocketIoProvider.enableFeed();
                   _projectProvider.initProjectData(res);
                   // Navigate to Dashboard
                   showDialog(

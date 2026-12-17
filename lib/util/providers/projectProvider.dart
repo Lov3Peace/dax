@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/main.dart';
 import 'package:flutter_application_1/util/auth/LoginRes.dart';
 import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
+import 'package:flutter_application_1/util/providers/ProjectDataInterface.dart';
 import 'package:flutter_application_1/util/socket_io/socket_io_client.dart';
 import 'package:http/browser_client.dart' as httpClient;
 
@@ -14,10 +15,12 @@ class ProjectProvider with ChangeNotifier {
   List<String> _userPids = [];
   List get userPids => _userPids;
   final client = httpClient.BrowserClient()..withCredentials = true;
-  List _projectsDataList = [];
-  List get projectData => _projectsDataList;
+  List<ProjectData> _projectsDataList = [];
+  List get projectsDataList => _projectsDataList;
   List _projectTitles = [];
   List get projectTitles => _projectTitles;
+  ProjectData? _selectedProject;
+  ProjectData? get selectedProject => _selectedProject;
 
   List get teammates => _teammates;
   void saveTeammates(teammates) {
@@ -63,6 +66,7 @@ class ProjectProvider with ChangeNotifier {
     } catch (e) {
       logger.e("Unable to Fetch User PIDs from API: $e");
     }
+    notifyListeners();
   }
 
 // Get Project Data by PIDs
@@ -73,17 +77,19 @@ class ProjectProvider with ChangeNotifier {
           headers: {"content-type": "application/json"},
           body: jsonEncode({"pids": _userPids}));
       final body = jsonDecode(res.body);
-      _projectsDataList = body["res"];
-      setProjectTitles(_projectsDataList);
+      final bodyRes = body["res"] as List;
+      logger.w("fetchProjectData BodyRes: $bodyRes");
+      _projectsDataList = ProjectData.parseAll(bodyRes);
+      setSelectedProject(_userPids.first);
     } catch (e) {
       logger.e("Unable to Fetch Project Data by PIDs: $e");
     }
+    notifyListeners();
   }
 
-  void setProjectTitles(List projectsData) {
-    final List projectTitles =
-        projectsData.map((project) => project["title"]).toList();
-    _projectTitles = projectTitles;
+  void setSelectedProject(String pid) {
+    _selectedProject =
+        _projectsDataList.firstWhere((project) => project.id == pid);
     notifyListeners();
   }
 

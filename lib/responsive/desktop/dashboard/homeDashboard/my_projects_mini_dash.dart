@@ -130,9 +130,11 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                 Row(
                   spacing: max(10, 1.w(context)),
                   children: [
-                    ProjectsDropdown(
-                      buttonPadding: 0.1.w(context),
-                      height: max(25, 2.5.w(context)),
+                    TactileButton(
+                      child: ProjectsDropdown(
+                        buttonPadding: 0.1.w(context),
+                        height: max(25, 2.5.w(context)),
+                      ),
                     ),
                     PillButton(
                       onTap: () {
@@ -143,7 +145,9 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                       text: "Open",
                       color1: pink,
                       color2: red,
-                      textStyle: TextStyle(fontSize: 2.5.sp(context)),
+                      textStyle: TextStyle(
+                          fontSize: 2.5.sp(context),
+                          fontWeight: FontWeight.bold),
                       borderRadius: 50.w(context),
                     ),
                     const TactileButton(

@@ -15,6 +15,7 @@ import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
 import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
 import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/ui/tactile_button.dart';
 import 'package:flutter_application_1/util/weather_date.dart';
 import 'package:provider/provider.dart';
 
@@ -93,10 +94,12 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                             child: WeatherDate(),
                                           ),
                                         ),
-                                        ProjectsDropdown(
-                                          buttonPadding: 0.5.w(context),
-                                          height: max(50, 5.h(context)),
-                                          buttonColor: deckBackgroundColor,
+                                        TactileButton(
+                                          child: ProjectsDropdown(
+                                            buttonPadding: 0.5.w(context),
+                                            height: max(50, 5.h(context)),
+                                            buttonColor: deckBackgroundColor,
+                                          ),
                                         ),
                                       ],
                                     ),

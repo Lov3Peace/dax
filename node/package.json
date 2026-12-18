@@ -9,7 +9,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "node --experimental-test-module-mocks --test ../test/backend/*.test.mjs",
+    "test": "vitest",
     "debug": "nodemon --watch node --inspect ./node/server.js",
     "migrate": "node-pg-migrate -m ./migrations",
     "start": "nodemon --watch ./ --ext js,ts server.js"
@@ -49,6 +49,7 @@
     "eslint_d": "^14.3.0",
     "node-pg-migrate": "^8.0.4",
     "nodemon": "^3.1.10",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

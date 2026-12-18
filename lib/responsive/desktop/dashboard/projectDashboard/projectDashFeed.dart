@@ -25,6 +25,7 @@ class _ProjectDashFeedState extends State<ProjectDashFeed> {
   late final TextEditingController _projectFeedPostController;
   late final FocusNode _textFieldFocusNode;
   late final FocusNode _keyboardListenerFocusNode;
+  bool showNewPostTextbox = false;
 
   @override
   void initState() {
@@ -70,9 +71,12 @@ class _ProjectDashFeedState extends State<ProjectDashFeed> {
               ),
               PillButton(
                 onTap: () {
-                  _textFieldFocusNode.requestFocus();
+                  // feedSocketIoProvider.toggleNewPostTextBox();
+                  setState(() {
+                    showNewPostTextbox = !showNewPostTextbox;
+                  });
                   _projectFeedPostController.clear();
-                  feedSocketIoProvider.toggleNewPostTextBox();
+                  _textFieldFocusNode.requestFocus();
                 },
                 width: 7.w(context),
                 scale: 1.04,
@@ -80,9 +84,7 @@ class _ProjectDashFeedState extends State<ProjectDashFeed> {
                 borderRadius: 10.w(context),
                 borderColor: darkGrey,
                 child: Text(
-                  feedSocketIoProvider.showNewPostTextBox
-                      ? "Cancel"
-                      : "New Post",
+                  showNewPostTextbox ? "Cancel" : "New Post",
                   style: TextStyle(
                     fontSize: max(12, 2.sp(context)),
                     color: white,
@@ -96,10 +98,16 @@ class _ProjectDashFeedState extends State<ProjectDashFeed> {
             height: max(5, 0.5.w(context)),
           ),
           NewProjectFeedPostTextfield(
-            controller: _projectFeedPostController,
-            textFocusNode: _textFieldFocusNode,
-            keyboardFocusNode: _keyboardListenerFocusNode,
-          ),
+              controller: _projectFeedPostController,
+              textFocusNode: _textFieldFocusNode,
+              keyboardFocusNode: _keyboardListenerFocusNode,
+              showNewPostTextBox: showNewPostTextbox,
+              close: () {
+                setState(() {
+                  showNewPostTextbox = !showNewPostTextbox;
+                });
+                _projectFeedPostController.clear();
+              }),
           Expanded(
             child: StaggerLoad(
                 duration: 300,
@@ -119,11 +127,15 @@ class NewProjectFeedPostTextfield extends StatefulWidget {
     required this.controller,
     required this.textFocusNode,
     required this.keyboardFocusNode,
+    required this.showNewPostTextBox,
+    required this.close,
   });
 
   final TextEditingController controller;
   final FocusNode textFocusNode;
   final FocusNode keyboardFocusNode;
+  final bool showNewPostTextBox;
+  final Function close;
 
   @override
   State<NewProjectFeedPostTextfield> createState() =>
@@ -136,9 +148,8 @@ class _NewProjectFeedPostTextfieldState
 
   @override
   Widget build(BuildContext context) {
-    final feedSocketIoProvider = context.watch<FeedSocketIoProvider>();
     return Visibility(
-        visible: feedSocketIoProvider.showNewPostTextBox,
+        visible: widget.showNewPostTextBox,
         child: Column(
           children: [
             SizedBox(height: max(5, 0.5.w(context))),
@@ -230,7 +241,6 @@ class _NewProjectFeedPostTextfieldState
     if (selectedProject == null) return;
 
     final username = context.read<UserProvider>().username;
-    final feedSocketIoProvider = context.read<FeedSocketIoProvider>();
 
     logger.i("Emitting createProjectFeedPost...");
     SocketIoClient.socket.timeout(5000).emitWithAck("createProjectFeedPost", {
@@ -274,8 +284,8 @@ class _NewProjectFeedPostTextfieldState
       setState(() {
         isLoading = false;
       });
+      widget.close();
       // Hide Textfield After
-      feedSocketIoProvider.toggleNewPostTextBox();
     });
   }
 }

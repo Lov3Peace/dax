@@ -28,7 +28,7 @@ class MyProjectsMiniDashDeck extends StatefulWidget {
 
 class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
   late ProjectProvider _projectProvider;
-  late FeedSocketIoProvider feedSocketIoProvider;
+  late FeedSocketIoProvider _feedSocketIoProvider;
   List<DropdownMenuItem> _projectDropDownList = [];
 
   @override
@@ -36,6 +36,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
     // TODO: implement initState
     super.initState();
     _projectProvider = context.read<ProjectProvider>();
+    _feedSocketIoProvider = context.read<FeedSocketIoProvider>();
   }
 
   @override

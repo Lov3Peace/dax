@@ -155,14 +155,14 @@ class _LogoutProfileBubbleState extends State<LogoutProfileBubble> {
                           scale: 1.05,
                           child: Stack(
                             children: [
-                              CarbonCircleAvatar(),
+                              CarbonCircleAvatar(width: 2.5.w(context)),
                               Positioned(
                                 bottom: 0,
                                 right: 0,
                                 child: CircleAvatar(
                                   backgroundColor:
                                       _userProvider.isOnline ? green : red,
-                                  radius: 5,
+                                  radius: 0.3.w(context),
                                 ),
                               )
                             ],

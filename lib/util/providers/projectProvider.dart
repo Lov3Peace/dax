@@ -94,8 +94,7 @@ class ProjectProvider with ChangeNotifier {
   }
 
 // Initialize Project Data After Login and Connect Sockets
-  void initProjectData(LoginRes res) async {
-    final username = res.body["username"];
+  void initProjectData(username) async {
     await fetchUserPids(username);
 
     if (_userPids.isNotEmpty) {

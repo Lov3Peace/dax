@@ -1,6 +1,7 @@
 import "package:flutter/services.dart";
 import "package:flutter_animate/flutter_animate.dart";
 import "package:flutter_application_1/responsive/desktop/desk_decks.dart";
+import "package:flutter_application_1/responsive/desktop/util/stagger_load.dart";
 import "package:flutter_application_1/util/imports.dart";
 import "package:flutter_application_1/util/logger/CarbonLogger.dart";
 import "package:flutter_application_1/util/providers/FeedSocketIoProvider.dart";
@@ -10,6 +11,8 @@ import "package:flutter_application_1/util/socket_io/socket_io_client.dart";
 import "package:flutter_application_1/util/ui/pillButton.dart";
 import "package:provider/provider.dart";
 
+// NOTE: Controllers and FocusNodes are now created in the State object
+
 class ProjectDashFeed extends StatefulWidget {
   const ProjectDashFeed({super.key});
 
@@ -18,11 +21,18 @@ class ProjectDashFeed extends StatefulWidget {
 }
 
 class _ProjectDashFeedState extends State<ProjectDashFeed> {
-  // Shared with the New Post text field below
-  final TextEditingController _projectFeedPostController =
-      TextEditingController();
-  final FocusNode _textFieldFocusNode = FocusNode();
-  final FocusNode _keyboardListenerFocusNode = FocusNode();
+  // Controllers / FocusNodes – created once per dashboard instance
+  late final TextEditingController _projectFeedPostController;
+  late final FocusNode _textFieldFocusNode;
+  late final FocusNode _keyboardListenerFocusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _projectFeedPostController = TextEditingController();
+    _textFieldFocusNode = FocusNode();
+    _keyboardListenerFocusNode = FocusNode();
+  }
 
   @override
   void dispose() {
@@ -35,14 +45,15 @@ class _ProjectDashFeedState extends State<ProjectDashFeed> {
   @override
   Widget build(BuildContext context) {
     // Rebuild when the feed or selected project changes
-    final feedProvider = context.watch<FeedSocketIoProvider>();
+    final feedSocketIoProvider = context.watch<FeedSocketIoProvider>();
     final projectProvider = context.watch<ProjectProvider>();
     final pid = projectProvider.selectedProject?.id ?? "0";
-    final feed = feedProvider.projectFeeds[pid] ?? const [];
+    final feed = feedSocketIoProvider.projectFeeds[pid] ?? const [];
 
     return BlurryContainer(
       // constraints: BoxConstraints(minWidth: 100, minHeight: 100),
       padding: EdgeInsets.all(max(5, 1.w(context))),
+      borderRadius: max(20, 1.5.w(context)),
       color: tran,
       child: Column(
         children: [
@@ -59,17 +70,19 @@ class _ProjectDashFeedState extends State<ProjectDashFeed> {
               ),
               PillButton(
                 onTap: () {
-                  context.read<FeedSocketIoProvider>().toggleNewPostTextBox();
                   _textFieldFocusNode.requestFocus();
                   _projectFeedPostController.clear();
+                  feedSocketIoProvider.toggleNewPostTextBox();
                 },
-                width: 8.w(context),
+                width: 7.w(context),
                 scale: 1.04,
                 horizontalPadding: max(10, 2.w(context)),
                 borderRadius: 10.w(context),
                 borderColor: darkGrey,
                 child: Text(
-                  feedProvider.showNewPostTextBox ? "Cancel" : "New Post",
+                  feedSocketIoProvider.showNewPostTextBox
+                      ? "Cancel"
+                      : "New Post",
                   style: TextStyle(
                     fontSize: max(12, 2.sp(context)),
                     color: white,
@@ -88,10 +101,11 @@ class _ProjectDashFeedState extends State<ProjectDashFeed> {
             keyboardFocusNode: _keyboardListenerFocusNode,
           ),
           Expanded(
-            child: ListView.builder(
-              itemCount: feed.length,
-              itemBuilder: (context, index) => feed[index] as Widget,
-            ),
+            child: StaggerLoad(
+                duration: 300,
+                widgets: feed,
+                scrollDirection: Axis.vertical,
+                delay: 50),
           ),
         ],
       ),
@@ -122,9 +136,9 @@ class _NewProjectFeedPostTextfieldState
 
   @override
   Widget build(BuildContext context) {
-    final feedProvider = context.watch<FeedSocketIoProvider>();
+    final feedSocketIoProvider = context.watch<FeedSocketIoProvider>();
     return Visibility(
-        visible: feedProvider.showNewPostTextBox,
+        visible: feedSocketIoProvider.showNewPostTextBox,
         child: Column(
           children: [
             SizedBox(height: max(5, 0.5.w(context))),
@@ -180,7 +194,7 @@ class _NewProjectFeedPostTextfieldState
               child: PillButton(
                   onTap: () {
                     // Post If Textfield is Not Empty
-                    if (widget.controller.text != "") {
+                    if (widget.controller.text.trim() != "") {
                       // Enable Loading Icon on Post Button
                       setState(() {
                         isLoading = true;
@@ -216,7 +230,7 @@ class _NewProjectFeedPostTextfieldState
     if (selectedProject == null) return;
 
     final username = context.read<UserProvider>().username;
-    final feedProvider = context.read<FeedSocketIoProvider>();
+    final feedSocketIoProvider = context.read<FeedSocketIoProvider>();
 
     logger.i("Emitting createProjectFeedPost...");
     SocketIoClient.socket.timeout(5000).emitWithAck("createProjectFeedPost", {
@@ -261,7 +275,7 @@ class _NewProjectFeedPostTextfieldState
         isLoading = false;
       });
       // Hide Textfield After
-      feedProvider.toggleNewPostTextBox();
+      feedSocketIoProvider.toggleNewPostTextBox();
     });
   }
 }

@@ -39,7 +39,6 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
   late UserProvider _userProvider;
   late UserAuthProvider _userAuthProvider;
   late ProjectProvider _projectProvider;
-  late FeedSocketIoProvider _feedSocketIoProvider;
 
   @override
   void initState() {
@@ -48,7 +47,6 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
     _userProvider = context.read<UserProvider>();
     _userAuthProvider = context.read<UserAuthProvider>();
     _projectProvider = context.read<ProjectProvider>();
-    _feedSocketIoProvider = context.read<FeedSocketIoProvider>();
   }
 
   @override
@@ -62,9 +60,7 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
       // handles pressing 'Enter'
       onSubmitted: (value) async {
         // TO-DO: MOVE THIS TO A DEDICATED WIDGET
-        final userAuthProvider = context.read<UserAuthProvider>();
-        final userProvider = context.read<UserProvider>();
-        final LoginRes res = await userAuthProvider.login(
+        final LoginRes res = await _userAuthProvider.login(
           widget.usernameController.text,
           widget.passwordController.text,
           widget.rememberMe,
@@ -79,8 +75,7 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
           widget.passwordFocusNode.requestFocus();
         } else {
           _userProvider.initUserData(res);
-          _feedSocketIoProvider.enableFeed();
-          _projectProvider.initProjectData(res);
+          _projectProvider.initProjectData(_userProvider.username);
           // Navigate to Dashboard
           showDialog(
               context: context,
@@ -121,8 +116,7 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
                   widget.passwordFocusNode.requestFocus();
                 } else {
                   _userProvider.initUserData(res);
-                  _feedSocketIoProvider.enableFeed();
-                  _projectProvider.initProjectData(res);
+                  _projectProvider.initProjectData(_userProvider.username);
                   // Navigate to Dashboard
                   showDialog(
                       context: context,

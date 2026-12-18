@@ -55,7 +55,6 @@ class _LaunchPageState extends State<LaunchPage> with AnimationMixin {
         logger.w("Initializing User Data!!");
         userProvider.initUserData(res);
         projectProvider.initProjectData(res);
-        feedSocketIoProvider.enableFeed();
 
         showDialog(
             context: context,

@@ -43,13 +43,17 @@ class DesktopDashboard extends StatefulWidget {
 late LocationServicesProvider locationServicesProvider;
 final locationEndpoint = Uri.parse("$hostname/api/getLocation/");
 
-late FeedSocketIoProvider feedSocketIoProvider;
-late ConnectionsProvider connectionProvider;
 late UserProvider _userProvider;
+late ProjectProvider _projectProvider;
+late ConnectionsProvider connectionProvider;
+late FeedSocketIoProvider feedSocketIoProvider;
 
 class _DesktopDashboardState extends State<DesktopDashboard> {
   @override
   void initState() {
+    _userProvider = context.read<UserProvider>();
+    _projectProvider = context.read<ProjectProvider>();
+
     // Get Weather for User's Current Location
     final locationServicesProvider = context.read<LocationServicesProvider>();
     locationServicesProvider.getWeather();
@@ -57,8 +61,6 @@ class _DesktopDashboardState extends State<DesktopDashboard> {
     // Get Feed for Project on Home Dashboard (Feed widget is watching with context.watch())
     feedSocketIoProvider = context.read<FeedSocketIoProvider>();
     feedSocketIoProvider.enableFeed();
-
-    _userProvider = context.read<UserProvider>();
 
 // Enable User Connections
     connectionProvider = context.read<ConnectionsProvider>();
@@ -70,6 +72,7 @@ class _DesktopDashboardState extends State<DesktopDashboard> {
     final messagesProvider = context.read<MessagesProvider>();
 
     if (SocketIoClient.socket.connected) {
+      _projectProvider.initProjectData(_userProvider.username);
       messagesProvider.enableMessages();
     } else {
       SocketIoClient.socket.once("connect", (_) {

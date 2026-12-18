@@ -35,14 +35,17 @@ class _ProjectDashHeadingProgressState
           children: [
             //
             // Project Title
-            Align(
-              alignment: Alignment.centerLeft,
-              child: GradientText(
-                text: "Carbon",
-                gradients: [pink, red],
-                fontSize: max(36, 10.sp(context)),
-                fontWeight: FontWeight.bold,
-                lineHeight: 1,
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: GradientText(
+                  text: _projectProvider.selectedProject?.title ?? "",
+                  gradients: const [pink, red],
+                  fontSize: max(36, 8.sp(context)),
+                  fontWeight: FontWeight.bold,
+                  // lineHeight: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
             //

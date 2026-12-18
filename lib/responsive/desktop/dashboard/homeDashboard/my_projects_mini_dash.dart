@@ -130,14 +130,28 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                   children: [
                     DropdownButton2(
                       items: _projectDropDownList,
-                      value: _projectProvider.selectedProject?.id ?? "",
+                      value: _projectProvider.selectedProject?.id ??
+                          "*No Title Found*",
                       onChanged: (selectedValue) {
                         _projectProvider.setSelectedProject(selectedValue);
                       },
+                      underline: SizedBox(),
                       style: TextStyle(fontSize: 3.sp(context), color: white),
-                      dropdownStyleData: DropdownStyleData(
-                          maxHeight: 15.w(context),
+                      buttonStyleData: ButtonStyleData(
+                          padding: EdgeInsetsDirectional.all(0.5.w(context)),
                           decoration: BoxDecoration(
+                              borderRadius:
+                                  BorderRadius.circular(1.5.w(context)),
+                              border: Border.all(color: deckBorderColor))),
+                      menuItemStyleData: MenuItemStyleData(
+                        height: 3.5.h(context),
+                      ),
+                      dropdownStyleData: DropdownStyleData(
+                          padding: EdgeInsetsGeometry.symmetric(
+                              vertical: max(20, 1.5.h(context))),
+                          maxHeight: 15.h(context),
+                          decoration: BoxDecoration(
+                            color: deckBackgroundColor.withAlpha(200),
                             borderRadius:
                                 BorderRadius.all(Radius.circular(1.w(context))),
                             border: Border.all(
@@ -170,7 +184,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
               ],
             ),
             Divider(
-              endIndent: math.max(550, 50.w(context)),
+              endIndent: max(550, 50.w(context)),
               color: const Color.fromRGBO(150, 150, 150, 0.50),
               height: 10,
             ),
@@ -245,7 +259,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                   Expanded(
                     child: Padding(
                       padding: EdgeInsets.only(right: max(5, 0.25.w(context))),
-                      child: ProjectDashFeed(),
+                      child: const ProjectDashFeed(),
                     ),
                   ),
                   //

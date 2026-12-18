@@ -131,6 +131,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                   spacing: max(10, 1.w(context)),
                   children: [
                     ProjectsDropdown(
+                      buttonPadding: 0.1.w(context),
                       height: max(25, 2.5.w(context)),
                     ),
                     PillButton(

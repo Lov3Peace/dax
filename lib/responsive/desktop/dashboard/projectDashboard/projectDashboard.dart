@@ -94,7 +94,8 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                           ),
                                         ),
                                         ProjectsDropdown(
-                                          height: max(50, 4.h(context)),
+                                          buttonPadding: 0.5.w(context),
+                                          height: max(50, 5.h(context)),
                                           buttonColor: deckBackgroundColor,
                                         ),
                                       ],

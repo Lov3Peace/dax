@@ -5,8 +5,10 @@ import 'package:flutter_application_1/util/providers/projectProvider.dart';
 import 'package:provider/provider.dart';
 
 class ProjectsDropdown extends StatelessWidget {
-  const ProjectsDropdown({super.key, this.height, this.buttonColor});
+  const ProjectsDropdown(
+      {super.key, required this.buttonPadding, this.height, this.buttonColor});
 
+  final double buttonPadding;
   final double? height;
   final Color? buttonColor;
 
@@ -29,7 +31,7 @@ class ProjectsDropdown extends StatelessWidget {
       iconStyleData: IconStyleData(iconSize: max(20, 1.5.w(context))),
       style: TextStyle(fontSize: 3.sp(context), color: white),
       buttonStyleData: ButtonStyleData(
-          padding: EdgeInsetsDirectional.all(0.1.w(context)),
+          padding: EdgeInsetsDirectional.all(buttonPadding),
           decoration: BoxDecoration(
               color: buttonColor ?? tran,
               borderRadius: BorderRadius.circular(50.w(context)),

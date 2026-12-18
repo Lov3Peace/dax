@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/responsive/desktop/dashboard/homeDashboard/ProjectsDropdown.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/events/AddEventButton.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/events/EventTile.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/events/ViewAllEventsButton.dart';
@@ -92,13 +93,10 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                             child: WeatherDate(),
                                           ),
                                         ),
-
-                                        //
-                                        //Houses Deck Buttons
-                                        BubbleDock(
-                                            child1: CommunitiesButton(),
-                                            child2: SizedBox(),
-                                            child3: SizedBox()),
+                                        ProjectsDropdown(
+                                          height: max(50, 4.h(context)),
+                                          buttonColor: deckBackgroundColor,
+                                        ),
                                       ],
                                     ),
                                   ),

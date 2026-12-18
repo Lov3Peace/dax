@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter_animation_progress_bar/flutter_animation_progress_bar.dart';
+import 'package:flutter_application_1/responsive/desktop/dashboard/homeDashboard/ProjectsDropdown.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/projectDashFeed.dart';
 import 'package:flutter_application_1/responsive/desktop/desk_decks.dart';
 import 'package:flutter_application_1/util/imports.dart';
@@ -129,53 +130,21 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                 Row(
                   spacing: max(10, 1.w(context)),
                   children: [
-                    DropdownButton2(
-                      items: _projectDropDownList,
-                      value: _projectProvider.selectedProject?.id ??
-                          "*No Title Found*",
-                      onChanged: (selectedValue) {
-                        _projectProvider.setSelectedProject(selectedValue);
-                      },
-                      underline: SizedBox(),
-                      style: TextStyle(fontSize: 3.sp(context), color: white),
-                      buttonStyleData: ButtonStyleData(
-                          padding: EdgeInsetsDirectional.all(0.5.w(context)),
-                          decoration: BoxDecoration(
-                              borderRadius:
-                                  BorderRadius.circular(1.5.w(context)),
-                              border: Border.all(color: deckBorderColor))),
-                      menuItemStyleData: MenuItemStyleData(
-                        height: 3.5.h(context),
-                      ),
-                      dropdownStyleData: DropdownStyleData(
-                          padding: EdgeInsetsGeometry.symmetric(
-                              vertical: max(20, 1.5.h(context))),
-                          maxHeight: 15.h(context),
-                          decoration: BoxDecoration(
-                            color: deckBackgroundColor.withAlpha(200),
-                            borderRadius:
-                                BorderRadius.all(Radius.circular(1.w(context))),
-                            border: Border.all(
-                              color: deckBorderColor,
-                            ),
-                          )),
+                    ProjectsDropdown(
+                      height: max(25, 2.5.w(context)),
                     ),
-                    TactileButton(
-                        onTap: () {
-                          context.push("/projectDashboard");
-                        },
-                        scale: 1.04,
-                        child: GradientContainer(
-                          height: max(25, 2.w(context)),
-                          width: max(100, 7.w(context)),
-                          text: 'Open',
-                          textSize: max(12, 2.5.sp(context)),
-                          gradient1: pink,
-                          gradient2: red,
-                          neonGlow: tran,
-                          borderColor: tran,
-                          borderRadius: 50.w(context),
-                        )),
+                    PillButton(
+                      onTap: () {
+                        context.push("/projectDashboard");
+                      },
+                      width: 7.w(context),
+                      scale: 1.04,
+                      text: "Open",
+                      color1: pink,
+                      color2: red,
+                      textStyle: TextStyle(fontSize: 2.5.sp(context)),
+                      borderRadius: 50.w(context),
+                    ),
                     const TactileButton(
                       scale: 1.05,
                       child: Icon(Ionicons.ellipsis_horizontal),

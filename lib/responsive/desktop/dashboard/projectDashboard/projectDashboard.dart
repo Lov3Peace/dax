@@ -1,4 +1,4 @@
-import 'package:flutter_application_1/responsive/desktop/dashboard/homeDashboard/ProjectsDropdown.dart';
+import 'package:flutter_application_1/responsive/desktop/dashboard/ProjectsDropdown.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/events/AddEventButton.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/events/EventTile.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/events/ViewAllEventsButton.dart';
@@ -131,7 +131,7 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                           width: 86.w(context),
                                           constraints: const BoxConstraints(
                                               minWidth: 1200, minHeight: 1200),
-                                          borderRadius: 1.w(context),
+                                          borderRadius: 1.25.w(context),
                                           color: deckBackgroundColor,
                                           child: Container(
                                             height: 50.w(context),
@@ -146,7 +146,7 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                               spacing: max(10, 1.w(context)),
                                               children: [
                                                 Expanded(
-                                                  flex: 3,
+                                                  flex: 4,
                                                   child: Row(
                                                     children: [
                                                       const Expanded(
@@ -159,10 +159,11 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                                       Expanded(
                                                         flex: 4,
                                                         child: Container(
-                                                          margin: EdgeInsetsGeometry
-                                                              .only(
-                                                                  left: 5.w(
-                                                                      context)),
+                                                          margin:
+                                                              EdgeInsetsGeometry
+                                                                  .only(
+                                                            left: 5.w(context),
+                                                          ),
                                                           child: Row(
                                                             spacing:
                                                                 1.w(context),
@@ -222,7 +223,7 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                                 ),
                                                 //
                                                 Expanded(
-                                                  flex: 10,
+                                                  flex: 12,
                                                   child: Row(
                                                     children: [
                                                       Expanded(

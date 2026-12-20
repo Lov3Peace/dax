@@ -44,7 +44,7 @@ class ProjectsDropdown extends StatelessWidget {
               EdgeInsetsGeometry.symmetric(vertical: max(10, 0.75.h(context))),
           padding: EdgeInsetsGeometry.symmetric(
               vertical: max(10, 0.75.h(context)), horizontal: 10),
-          maxHeight: 15.h(context),
+          maxHeight: 30.h(context),
           decoration: BoxDecoration(
             color: deckBackgroundColor.withAlpha(255),
             borderRadius: BorderRadius.all(Radius.circular(1.w(context))),

@@ -1,5 +1,6 @@
 import "package:flutter/services.dart";
 import "package:flutter_animate/flutter_animate.dart";
+import "package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/NewPostCancelButton.dart";
 import "package:flutter_application_1/responsive/desktop/desk_decks.dart";
 import "package:flutter_application_1/responsive/desktop/util/stagger_load.dart";
 import "package:flutter_application_1/util/imports.dart";
@@ -9,6 +10,7 @@ import "package:flutter_application_1/util/providers/projectProvider.dart";
 import "package:flutter_application_1/util/providers/userProvider.dart";
 import "package:flutter_application_1/util/socket_io/socket_io_client.dart";
 import "package:flutter_application_1/util/ui/pillButton.dart";
+import "package:ionicons/ionicons.dart";
 import "package:provider/provider.dart";
 
 // NOTE: Controllers and FocusNodes are now created in the State object
@@ -53,8 +55,8 @@ class _ProjectDashFeedState extends State<ProjectDashFeed> {
 
     return BlurryContainer(
       // constraints: BoxConstraints(minWidth: 100, minHeight: 100),
-      padding: EdgeInsets.all(max(5, 1.w(context))),
-      borderRadius: max(20, 1.5.w(context)),
+      padding: EdgeInsets.all(max(5, 0.85.w(context))),
+      borderRadius: max(20, 1.25.w(context)),
       color: tran,
       child: Column(
         children: [
@@ -64,34 +66,23 @@ class _ProjectDashFeedState extends State<ProjectDashFeed> {
               Text(
                 "Feed",
                 style: TextStyle(
-                  fontSize: max(16, 4.sp(context)),
+                  fontSize: max(16, 4.25.sp(context)),
                   fontWeight: FontWeight.bold,
                   color: grey,
                 ),
               ),
-              PillButton(
-                onTap: () {
-                  // feedSocketIoProvider.toggleNewPostTextBox();
-                  setState(() {
-                    showNewPostTextbox = !showNewPostTextbox;
-                  });
-                  _projectFeedPostController.clear();
-                  _textFieldFocusNode.requestFocus();
-                },
-                width: 7.w(context),
-                scale: 1.04,
-                horizontalPadding: max(10, 2.w(context)),
-                borderRadius: 10.w(context),
-                borderColor: darkGrey,
-                child: Text(
-                  showNewPostTextbox ? "Cancel" : "New Post",
-                  style: TextStyle(
-                    fontSize: max(12, 2.sp(context)),
-                    color: white,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              )
+              if (feed.isNotEmpty || showNewPostTextbox)
+                NewPostCancelButton(
+                  onTap: () {
+                    // feedSocketIoProvider.toggleNewPostTextBox();
+                    setState(() {
+                      showNewPostTextbox = !showNewPostTextbox;
+                    });
+                    _projectFeedPostController.clear();
+                    _textFieldFocusNode.requestFocus();
+                  },
+                  showNewPostTextbox: showNewPostTextbox,
+                )
             ],
           ),
           SizedBox(
@@ -111,7 +102,42 @@ class _ProjectDashFeedState extends State<ProjectDashFeed> {
           Expanded(
             child: StaggerLoad(
                 duration: 300,
-                widgets: feed,
+                widgets: feed.isNotEmpty
+                    ? feed
+                    : [
+                        Visibility(
+                          visible: !showNewPostTextbox,
+                          child: Center(
+                            child: Column(
+                              children: [
+                                Text(
+                                  "🚀",
+                                  style: TextStyle(
+                                      fontSize: max(10, 2.w(context))),
+                                ),
+                                Text(
+                                  "Be the first one to post!",
+                                  style: TextStyle(
+                                      fontSize: max(
+                                          subheaderlowerlimit, 3.sp(context))),
+                                ),
+                                SizedBox(height: max(10, 1.h(context))),
+                                NewPostCancelButton(
+                                  onTap: () {
+                                    // feedSocketIoProvider.toggleNewPostTextBox();
+                                    setState(() {
+                                      showNewPostTextbox = !showNewPostTextbox;
+                                    });
+                                    _projectFeedPostController.clear();
+                                    _textFieldFocusNode.requestFocus();
+                                  },
+                                  showNewPostTextbox: showNewPostTextbox,
+                                )
+                              ],
+                            ),
+                          ),
+                        )
+                      ],
                 scrollDirection: Axis.vertical,
                 delay: 50),
           ),
@@ -214,15 +240,15 @@ class _NewProjectFeedPostTextfieldState
                       post();
                     }
                   },
-                  width: 7.w(context),
+                  width: 6.w(context),
                   isLoading: isLoading,
-                  scale: 1.03,
+                  scale: 1.04,
                   // width: max(75, 5.w(context)),
                   // height: max(30, 2.w(context)),
-                  horizontalPadding: 1.5.w(context),
+                  // horizontalPadding: 1.5.w(context),
                   color1: pink,
                   color2: red,
-                  borderRadius: 20.w(context),
+                  borderRadius: 50.w(context),
                   borderColor: tran,
                   child: Text(
                     "Post",

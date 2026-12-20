@@ -1,15 +1,15 @@
 import 'dart:convert';
 import 'dart:math' as math;
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter_animation_progress_bar/flutter_animation_progress_bar.dart';
-import 'package:flutter_application_1/responsive/desktop/dashboard/homeDashboard/ProjectsDropdown.dart';
+import 'package:flutter_application_1/responsive/desktop/dashboard/ProjectsDropdown.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/projectDashFeed.dart';
 import 'package:flutter_application_1/responsive/desktop/desk_decks.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
 import 'package:flutter_application_1/util/providers/projectProvider.dart';
 import 'package:flutter_application_1/util/providers/userProvider.dart';
+import 'package:flutter_application_1/util/ui/CarbonCircleAvatar.dart';
 import 'package:flutter_application_1/util/ui/ShimmerButton.dart';
 import 'package:flutter_application_1/util/ui/gradient_label.dart';
 import 'package:flutter_application_1/util/ui/pillButton.dart';
@@ -53,9 +53,9 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
       return BlurryContainer(
           height: widget.height,
           width: widget.width,
-          constraints: BoxConstraints(minWidth: 1000, minHeight: 450),
+          constraints: const BoxConstraints(minWidth: 1000, minHeight: 450),
           padding: EdgeInsets.all(max(20, 1.w(context))),
-          borderRadius: 1.5.w(context),
+          borderRadius: 1.25.w(context),
           color: deckBackgroundColor,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,7 +84,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        "You Aren't a Part of Any Projects Yet",
+                        "Join or Start a Project to Get Started!",
                         style: TextStyle(fontSize: max(16, 4.sp(context))),
                       ),
                       SizedBox(height: max(20, 3.h(context))),
@@ -103,7 +103,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
             ],
           ));
     }
-    print("User PIDS: ${_projectProvider.userPids}");
+    // print("User PIDS: ${_projectProvider.userPids}");
     return Hero(
       tag: "projectDash",
       child: BlurryContainer(
@@ -252,10 +252,10 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                                 max(5, 0.25.w(context))),
                             child: BlurryContainer(
                               color: tran,
-                              padding: EdgeInsets.all(1.w(context)),
+                              padding: EdgeInsets.all(0.85.w(context)),
                               constraints: const BoxConstraints(
                                   minWidth: 250, minHeight: 150),
-                              borderRadius: max(20, 1.5.w(context)),
+                              borderRadius: max(20, 1.25.w(context)),
                               child: Column(
                                 children: [
                                   Align(
@@ -267,6 +267,24 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                                           color: Colors.grey,
                                         )),
                                   ),
+                                  // Expanded(
+                                  //   child: ListView.builder(
+                                  //       scrollDirection: Axis.horizontal,
+                                  //       itemCount: _projectProvider
+                                  //               .selectedProject
+                                  //               ?.teammates
+                                  //               .length ??
+                                  //           0,
+                                  //       itemBuilder: (context, index) {
+                                  //         return Padding(
+                                  //           padding: EdgeInsets.only(
+                                  //               right: max(5, 0.25.w(context))),
+                                  //           child: CarbonCircleAvatar(
+                                  //             width: max(40, 3.w(context)),
+                                  //           ),
+                                  //         );
+                                  //       }),
+                                  // )
                                 ],
                               ),
                             ),
@@ -288,7 +306,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                               padding: EdgeInsets.all(1.w(context)),
                               constraints: const BoxConstraints(
                                   minWidth: 250, minHeight: 150),
-                              borderRadius: max(20, 1.5.w(context)),
+                              borderRadius: max(20, 1.25.w(context)),
                               child: Column(
                                 children: [
                                   Align(

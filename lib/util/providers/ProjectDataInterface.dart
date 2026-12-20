@@ -1,26 +1,28 @@
 class ProjectData {
   final String id;
+  final String creator;
   final String title;
   final String category;
   final String description;
-  final bool is_public;
-  final bool is_group;
+  final bool isPublic;
+  final bool isGroup;
   final List teammates;
   final String etc;
-  final List roles_needed;
+  final List rolesNeeded;
   final String timestamp;
   final List images;
 
   ProjectData(
       {required this.id,
+      required this.creator,
       required this.title,
       required this.category,
       required this.description,
-      required this.is_public,
-      required this.is_group,
+      required this.isPublic,
+      required this.isGroup,
       required this.teammates,
       required this.etc,
-      required this.roles_needed,
+      required this.rolesNeeded,
       required this.timestamp,
       required this.images});
 
@@ -31,14 +33,15 @@ class ProjectData {
   factory ProjectData.parse(projectData) {
     return ProjectData(
         id: projectData["id"],
+        creator: projectData["username"],
         title: projectData["title"],
         category: projectData["category"],
         description: projectData["description"],
-        is_public: projectData["is_public"],
-        is_group: projectData["is_group"],
+        isPublic: projectData["is_public"],
+        isGroup: projectData["is_group"],
         teammates: projectData["teammates"],
         etc: projectData["etc"],
-        roles_needed: projectData["roles_needed"],
+        rolesNeeded: projectData["roles_needed"],
         timestamp: projectData["timestamp"],
         images: projectData["images"]);
   }

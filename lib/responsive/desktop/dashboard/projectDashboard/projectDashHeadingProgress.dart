@@ -72,7 +72,7 @@ class _ProjectDashHeadingProgressState
           child: Padding(
             padding: EdgeInsets.only(top: max(10, 2.h(context))),
             child: Text(
-              "Creators: l3x, PrimeApe",
+              _projectProvider.selectedProject?.creator ?? "Unknown",
               style: TextStyle(
                   fontSize: max(12, 3.sp(context)),
                   fontWeight: FontWeight.bold,
@@ -89,7 +89,7 @@ class _ProjectDashHeadingProgressState
               Expanded(
                 flex: 4,
                 child: Text(
-                  "Turning ideas into projects and projects into companies.",
+                  "Creator: ${_projectProvider.selectedProject?.description ?? "No description found..."}",
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

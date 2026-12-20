@@ -261,29 +261,23 @@ export const getProjectData = async (req, res) => {
     success: false,
     error: "No PID Found in Request Body",
   };
+
   let pids: any[] = req.body.pids;
+
   if (!pids || !Array.isArray(pids)) {
     return res.status(400).json(errorRes);
   }
 
   pids = pids.map((pid) => Number(pid));
+
   if (pids.some((pid) => !Number.isInteger(pid))) {
     return res.status(400).json(errorRes);
   }
 
-  // if (!pids || pids.some((pid) => !Number.isInteger(pid))) {
-  //   const response: ProjectRes = {
-  //     res: "Malformed Request",
-  //     success: false,
-  //     error: "No PID Found in Request Body",
-  //   };
-  //   return res.status(400).json(response);
-  // }
-
   try {
     await pgClient.query("BEGIN");
     const projectQuery = await pgClient.query(
-      "select id, title, category, description, is_public, is_group, teammates, etc, roles_needed, timestamp, images from projects.posts where id = ANY($1::BIGINT[]) ORDER BY timestamp ASC",
+      "select id, username, title, category, description, is_public, is_group, teammates, etc, roles_needed, timestamp, images from projects.posts where id = ANY($1::BIGINT[]) ORDER BY timestamp ASC",
       [pids],
     );
     const projectsData = projectQuery.rows;

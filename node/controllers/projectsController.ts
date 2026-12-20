@@ -6,7 +6,7 @@ import categoriesJson from "../storage/models/projectCategories.json" with { typ
 
 interface ProjectRes {
   res: any;
-  succes: boolean;
+  success: boolean;
   error: string;
 }
 // Update Project Categories List on Server Startup
@@ -255,18 +255,30 @@ export const getProjectIds = async (req, res) => {
 
 export const getProjectData = async (req, res) => {
   // PIDs are stored as BIGINTs
-  console.log(`getProjectData Request Body: ${req.body}`);
+  // console.log(`getProjectData Request Body: ${req.body}`);
+  const errorRes: ProjectRes = {
+    res: "Malformed Request",
+    success: false,
+    error: "No PID Found in Request Body",
+  };
   let pids: any[] = req.body.pids;
-  pids = pids.map((pid) => Number(pid));
-
-  if (!pids || pids.every((pid) => typeof pid !== "number")) {
-    const response: ProjectRes = {
-      res: "Malformed Request",
-      succes: false,
-      error: "No PID Found in Request Body",
-    };
-    return res.status(400).json(response);
+  if (!pids || !Array.isArray(pids)) {
+    return res.status(400).json(errorRes);
   }
+
+  pids = pids.map((pid) => Number(pid));
+  if (pids.some((pid) => !Number.isInteger(pid))) {
+    return res.status(400).json(errorRes);
+  }
+
+  // if (!pids || pids.some((pid) => !Number.isInteger(pid))) {
+  //   const response: ProjectRes = {
+  //     res: "Malformed Request",
+  //     success: false,
+  //     error: "No PID Found in Request Body",
+  //   };
+  //   return res.status(400).json(response);
+  // }
 
   try {
     await pgClient.query("BEGIN");
@@ -275,14 +287,18 @@ export const getProjectData = async (req, res) => {
       [pids],
     );
     const projectsData = projectQuery.rows;
-    const response: ProjectRes = { res: projectsData, succes: true, error: "" };
+    const response: ProjectRes = {
+      res: projectsData,
+      success: true,
+      error: "",
+    };
     return res.status(200).json(response);
   } catch (e) {
     console.log("Unable to Query Project Data by PIDs");
     await pgClient.query("ROLLBACK");
     const response: ProjectRes = {
       res: null,
-      succes: false,
+      success: false,
       error: `Unable to Query Project Data by PIDs: ${e}`,
     };
     return res.status(500).json(response);

@@ -1,6 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/util/auth/LoginRes.dart';
+import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
+import 'package:flutter_application_1/util/socket_io/socket_io_client.dart';
+import 'package:http/browser_client.dart' as httpClient;
+import '../../main.dart';
 
 class UserProvider with ChangeNotifier {
+  final client = httpClient.BrowserClient()..withCredentials = true;
+
   String _username = '';
 
   String get username => _username;
@@ -37,8 +46,18 @@ class UserProvider with ChangeNotifier {
     _username = newName;
     notifyListeners();
   }
+
+  void initUserData(LoginRes res) async {
+    saveUsername(res.body["username"]);
+    saveUserData(res.body);
+    setOnlineStatus(true);
+    print("Online Status: $isOnline");
+    notifyListeners();
+  }
 }
 
+@Deprecated(
+    "not using firebase anymore but mobile still requires this right now")
 String getCurrentUsername() {
   return 'User';
   // return auth.currentUser?.displayName ??

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/ui/CarbonCircleAvatar.dart';
 import 'package:readmore/readmore.dart';
@@ -35,12 +36,13 @@ class _ProjectFeedPostState extends State<ProjectFeedPost> {
               children: [
                 Padding(
                   padding: EdgeInsets.only(right: max(10, 1.w(context))),
-                  child: CarbonCircleAvatar(),
+                  child: CarbonCircleAvatar(width: max(40, 2.5.w(context))),
                 ),
                 Text(
                   widget.username,
                   style: TextStyle(
-                      fontSize: max(16, 2.5.sp(context)),
+                      color: grey,
+                      fontSize: max(16, 3.sp(context)),
                       fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -50,8 +52,8 @@ class _ProjectFeedPostState extends State<ProjectFeedPost> {
                 // Timestamp
                 Text(
                   widget.timestamp,
-                  style: TextStyle(
-                      color: grey, fontSize: max(14, 2.5.sp(context))),
+                  style:
+                      TextStyle(color: grey, fontSize: max(14, 3.sp(context))),
                 ),
               ],
             ),
@@ -61,8 +63,8 @@ class _ProjectFeedPostState extends State<ProjectFeedPost> {
         // Content
         Row(
           children: [
-            // This SizedBox is set to the total width of the profile icon + its padding
-            SizedBox(width: 3.5.w(context)),
+            // Profile Icon Width + SizedBox Width (values above)
+            SizedBox(width: max(50, 3.5.w(context))),
             Expanded(
               //
               // Content

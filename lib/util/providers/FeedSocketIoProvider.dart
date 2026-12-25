@@ -4,8 +4,7 @@ import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
 import 'package:intl/intl.dart';
 
 class FeedSocketIoProvider extends ChangeNotifier {
-  List<Widget> projectFeed = [];
-  List updatedFeed = [];
+  Map<String, List> projectFeeds = {};
   bool showNewPostTextBox = false;
 
 //
@@ -17,41 +16,50 @@ class FeedSocketIoProvider extends ChangeNotifier {
     });
   }
 
+// Named Handler for the Socket Event
+  void _createFeed(res) {
+    List feed = res[0];
+    if (feed.isNotEmpty) {
+      final pid = feed.first?["pid"].toString() ?? "0";
+      feed = feed
+          .map((post) => ProjectFeedPost(
+              username: post["username"],
+              content: post["content"]["text"],
+              timestamp: post["display_timestamp"]))
+          .toList();
+      // print("Feed After Map: $feed");
+      projectFeeds[pid] = feed;
+      // print("projectFeeds: $projectFeeds");
+
+      // logger.e("Feed Response Received: $feed");
+    }
+    notifyListeners();
+  }
+
+// Named Handler for the Socket Event
+  void _updateFeed(update) {
+    logger.i("Feed Update Received: $update");
+    final post = update[0];
+    final pid = post["pid"].toString();
+    final newPost = ProjectFeedPost(
+      username: post["username"],
+      timestamp: DateFormat('MMMM, dd h:mm a').format(
+        DateTime.parse(post["timestamp"].toString()).toLocal(),
+      ),
+      content: post["content"]["text"],
+    );
+    projectFeeds.update(pid, (oldFeed) => [newPost, ...oldFeed],
+        ifAbsent: () => [newPost]);
+    notifyListeners();
+  }
+
   void enableFeed() {
     logger.i("Feed Socket Enabled");
     logger.i("Socket ID: ${SocketIoClient.socket.id}");
-    //
-    // Register Listener for Getting the Feed from Server
-    SocketIoClient.socket.on("feedResponse", (feed) {
-      projectFeed.clear();
-      // logger.e("Feed Response Received: $feed");
-      for (int i = 0; i < feed[0].length; i++) {
-        projectFeed.add(ProjectFeedPost(
-          username: feed[0][i]["username"],
-          timestamp: DateFormat('MMMM, dd h:mm a').format(
-            DateTime.parse(feed[0][i]["timestamp"].toString()).toLocal(),
-          ),
-          content: feed[0][i]["content"]["text"],
-        ));
-      }
-      notifyListeners();
-    });
-    //
-    // Register Listener for Getting a New Project Feed Post from Server (after someone posted)
-    SocketIoClient.socket.on("feedUpdate", (update) {
-      logger.i("Feed Update Received: $update");
-      projectFeed = [
-        ProjectFeedPost(
-          username: update[0]["username"],
-          timestamp: DateFormat('MMMM, dd h:mm a').format(
-            DateTime.parse(update[0]["timestamp"].toString()).toLocal(),
-          ),
-          content: update[0]["content"]["text"],
-        ),
-        ...projectFeed
-      ];
-      notifyListeners();
-    });
+    SocketIoClient.socket.off("feedResponse", _createFeed);
+    SocketIoClient.socket.off("feedUpdate", _updateFeed);
+    SocketIoClient.socket.on("feedResponse", _createFeed);
+    SocketIoClient.socket.on("feedUpdate", _updateFeed);
   }
 
   // Show/Hide the New Post Text Box
@@ -62,8 +70,8 @@ class FeedSocketIoProvider extends ChangeNotifier {
 
   // Used on StatefulWidget Disposal
   void disableFeed() {
-    SocketIoClient.socket.off("feedResponse");
-    SocketIoClient.socket.off("feedUpdate");
+    SocketIoClient.socket.off("feedResponse", _createFeed);
+    SocketIoClient.socket.off("feedUpdate", _updateFeed);
     SocketIoClient.socket.off("roomJoined");
     logger.i("Feed Socket Disabled");
   }

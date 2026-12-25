@@ -7,7 +7,7 @@ import {
   getProjectFeed,
   joinProjectRoom,
   updateProjectCategoriesCollection,
-} from "./controllers/projectsController.js";
+} from "./controllers/projectsController.ts";
 import { updateProfileCrestsCollection } from "./controllers/profileController.js";
 import jwt from "jsonwebtoken";
 import { pubKey } from "./auth/keygen.js";
@@ -56,24 +56,26 @@ export const io = new Server(server, {
 server.listen(port, () => {
   console.log(`Dax Server listening on port ${port}!`);
 });
-io.use((socket, next) => {
-  try {
-    const cookies = socket.handshake.headers.cookie || "";
-
-    const token = cookies
-      .split(";")
-      .map((c) => c.trim())
-      .find((c) => c.startsWith("accessToken="))
-      ?.split("=")[1];
-
-    const decoded = jwt.verify(token, pubKey, { algorithms: ["RS256"] });
-
-    socket.data.username = decoded.username;
-    next();
-  } catch (error) {
-    next(new Error("Unauthorized"));
-  }
-});
+// Authentication middleware disabled – WebSocket connections no longer require an access token.
+// io.use((socket, next) => {
+//   try {
+//     const cookies = socket.handshake.headers.cookie || "";
+//
+//     const token = cookies
+//         .split(";")
+//         .map((c) => c.trim())
+//         .find((c) => c.startsWith("accessToken="))
+//         ?.split("=")[1];
+//
+//     const decoded = jwt.verify(token, pubKey, { algorithms: ["RS256"] });
+//
+//     socket.data.username = decoded.username;
+//     console.log(token);
+//     next();
+//   } catch (error) {
+//     next(new Error("Unauthorized"));
+//   }
+// });
 
 io.on("connection", (socket) => {
   console.log("Connection from Socket ID: ", socket.id);

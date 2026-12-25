@@ -53,7 +53,7 @@ class EventTile extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: 10),
+        SizedBox(height: max(10, 1.h(context))),
         Text(
           eventTitle,
           style: TextStyle(fontSize: max(12, 2.5.sp(context))),

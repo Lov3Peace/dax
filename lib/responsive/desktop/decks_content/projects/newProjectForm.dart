@@ -513,6 +513,8 @@ class _NewProjectFormState extends State<NewProjectForm> {
                               fetch: fetchUsers,
                               selectedOptions:
                                   _connectionsProvider.connectionRequestList,
+                              textStyle:
+                                  TextStyle(fontSize: max(12, 2.5.sp(context))),
                               submitButtonWidth: 5.w(context),
                               listViewHeight: 7.sp(context),
                             ),

@@ -1,15 +1,22 @@
+import 'dart:convert';
 import 'dart:math' as math;
-
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter_animation_progress_bar/flutter_animation_progress_bar.dart';
+import 'package:flutter_application_1/responsive/desktop/dashboard/ProjectsDropdown.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/projectDashFeed.dart';
 import 'package:flutter_application_1/responsive/desktop/desk_decks.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
+import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/providers/userProvider.dart';
+import 'package:flutter_application_1/util/ui/CarbonCircleAvatar.dart';
 import 'package:flutter_application_1/util/ui/ShimmerButton.dart';
 import 'package:flutter_application_1/util/ui/gradient_label.dart';
+import 'package:flutter_application_1/util/ui/pillButton.dart';
 import 'package:flutter_application_1/util/ui/tactile_button.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
+import 'package:provider/provider.dart';
 
 class MyProjectsMiniDashDeck extends StatefulWidget {
   MyProjectsMiniDashDeck({super.key, this.height = 0, this.width = 0});
@@ -21,15 +28,82 @@ class MyProjectsMiniDashDeck extends StatefulWidget {
 }
 
 class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
+  late ProjectProvider _projectProvider;
+  late FeedSocketIoProvider _feedSocketIoProvider;
+  List<DropdownMenuItem> _projectDropDownList = [];
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    _projectProvider = context.read<ProjectProvider>();
+    _feedSocketIoProvider = context.read<FeedSocketIoProvider>();
   }
 
-  late FeedSocketIoProvider feedSocketIoProvider;
   @override
   Widget build(BuildContext context) {
+    _projectProvider = context.watch<ProjectProvider>();
+    _projectDropDownList = _projectProvider.projectsDataList
+        .map((project) => DropdownMenuItem(
+              value: project.id,
+              child: Text(project.title),
+            ))
+        .toList();
+    if (_projectProvider.userPids.isEmpty) {
+      return BlurryContainer(
+          height: widget.height,
+          width: widget.width,
+          constraints: const BoxConstraints(minWidth: 1000, minHeight: 450),
+          padding: EdgeInsets.all(max(20, 1.w(context))),
+          borderRadius: 1.25.w(context),
+          color: deckBackgroundColor,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              //
+              // My Project Heading, Open Button, More Actions
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "My Projects",
+                    style: TextStyle(
+                        fontSize: max(headerlowerlimit, 4.sp(context)),
+                        fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              Divider(
+                endIndent: math.max(550, 50.w(context)),
+                color: const Color.fromRGBO(150, 150, 150, 0.50),
+                height: 10,
+              ),
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "Join or Start a Project to Get Started!",
+                        style: TextStyle(fontSize: max(16, 4.sp(context))),
+                      ),
+                      SizedBox(height: max(20, 3.h(context))),
+                      PillButton(
+                          text: "Explore",
+                          onTap: () => context.push('/projects'),
+                          color1: red,
+                          color2: pink,
+                          width: 7.w(context),
+                          height: max(25, 3.w(context)),
+                          borderRadius: 50.w(context))
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ));
+    }
+    // print("User PIDS: ${_projectProvider.userPids}");
     return Hero(
       tag: "projectDash",
       child: BlurryContainer(
@@ -43,7 +117,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             //
-            // My Project Heading, Open Button, More Actions
+            // My Project Heading, Dropdown, Open Button, More Actions
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -57,21 +131,25 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                   spacing: max(10, 1.w(context)),
                   children: [
                     TactileButton(
-                        onTap: () {
-                          context.push("/projectDashboard");
-                        },
-                        scale: 1.04,
-                        child: GradientContainer(
-                          height: max(25, 2.w(context)),
-                          width: max(100, 7.w(context)),
-                          text: 'Open',
-                          textSize: max(12, 2.5.sp(context)),
-                          gradient1: pink,
-                          gradient2: red,
-                          neonGlow: tran,
-                          borderColor: tran,
-                          borderRadius: 50.w(context),
-                        )),
+                      child: ProjectsDropdown(
+                        buttonPadding: 0.1.w(context),
+                        height: max(25, 2.5.w(context)),
+                      ),
+                    ),
+                    PillButton(
+                      onTap: () {
+                        context.push("/projectDashboard");
+                      },
+                      width: 7.w(context),
+                      scale: 1.04,
+                      text: "Open",
+                      color1: pink,
+                      color2: red,
+                      textStyle: TextStyle(
+                          fontSize: 2.5.sp(context),
+                          fontWeight: FontWeight.bold),
+                      borderRadius: 50.w(context),
+                    ),
                     const TactileButton(
                       scale: 1.05,
                       child: Icon(Ionicons.ellipsis_horizontal),
@@ -81,7 +159,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
               ],
             ),
             Divider(
-              endIndent: math.max(550, 50.w(context)),
+              endIndent: max(550, 50.w(context)),
               color: const Color.fromRGBO(150, 150, 150, 0.50),
               height: 10,
             ),
@@ -96,11 +174,14 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: GradientText(
-                        text: "Carbon",
+                        text: _projectProvider.selectedProject?.title ??
+                            "No Project Found",
+                        // text: "Carbon",
                         gradients: const [pink, red],
-                        fontSize: max(headerlowerlimit, 6.sp(context)),
+                        fontSize: max(headerlowerlimit, 5.sp(context)),
                         fontWeight: FontWeight.bold,
-                        lineHeight: 1,
+                        lineHeight: 1.5,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
@@ -153,7 +234,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                   Expanded(
                     child: Padding(
                       padding: EdgeInsets.only(right: max(5, 0.25.w(context))),
-                      child: ProjectDashFeed(),
+                      child: const ProjectDashFeed(),
                     ),
                   ),
                   //
@@ -171,10 +252,10 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                                 max(5, 0.25.w(context))),
                             child: BlurryContainer(
                               color: tran,
-                              padding: EdgeInsets.all(1.w(context)),
+                              padding: EdgeInsets.all(0.85.w(context)),
                               constraints: const BoxConstraints(
                                   minWidth: 250, minHeight: 150),
-                              borderRadius: max(20, 1.5.w(context)),
+                              borderRadius: max(20, 1.25.w(context)),
                               child: Column(
                                 children: [
                                   Align(
@@ -186,6 +267,24 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                                           color: Colors.grey,
                                         )),
                                   ),
+                                  // Expanded(
+                                  //   child: ListView.builder(
+                                  //       scrollDirection: Axis.horizontal,
+                                  //       itemCount: _projectProvider
+                                  //               .selectedProject
+                                  //               ?.teammates
+                                  //               .length ??
+                                  //           0,
+                                  //       itemBuilder: (context, index) {
+                                  //         return Padding(
+                                  //           padding: EdgeInsets.only(
+                                  //               right: max(5, 0.25.w(context))),
+                                  //           child: CarbonCircleAvatar(
+                                  //             width: max(40, 3.w(context)),
+                                  //           ),
+                                  //         );
+                                  //       }),
+                                  // )
                                 ],
                               ),
                             ),
@@ -207,7 +306,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                               padding: EdgeInsets.all(1.w(context)),
                               constraints: const BoxConstraints(
                                   minWidth: 250, minHeight: 150),
-                              borderRadius: max(20, 1.5.w(context)),
+                              borderRadius: max(20, 1.25.w(context)),
                               child: Column(
                                 children: [
                                   Align(

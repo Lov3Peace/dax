@@ -7,6 +7,7 @@ class GradientText extends StatelessWidget {
   final FontWeight fontWeight;
   final String? fontFamily;
   final double lineHeight;
+  final TextOverflow? overflow;
 
   const GradientText(
       {required this.text,
@@ -15,6 +16,7 @@ class GradientText extends StatelessWidget {
       this.fontWeight = FontWeight.normal,
       this.fontFamily,
       this.lineHeight = 1.25,
+      this.overflow,
       super.key});
 
   @override
@@ -30,7 +32,8 @@ class GradientText extends StatelessWidget {
             fontWeight: fontWeight,
             fontFamily: fontFamily,
             color: Colors.white,
-            height: lineHeight),
+            height: lineHeight,
+            overflow: overflow),
       ),
     );
   }

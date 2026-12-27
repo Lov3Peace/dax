@@ -2,8 +2,10 @@ import 'package:flutter_animation_progress_bar/flutter_animation_progress_bar.da
 import 'package:flutter_application_1/responsive/desktop/desk_decks.dart';
 import 'package:flutter_application_1/responsive/desktop/util/scaledButton.dart';
 import 'package:flutter_application_1/util/imports.dart';
+import 'package:flutter_application_1/util/providers/projectProvider.dart';
 import 'package:flutter_application_1/util/ui/pillButton.dart';
 import 'package:flutter_application_1/util/ui/tactile_button.dart';
+import 'package:provider/provider.dart';
 
 class ProjectDashHeadingProgress extends StatefulWidget {
   const ProjectDashHeadingProgress({super.key});
@@ -15,8 +17,11 @@ class ProjectDashHeadingProgress extends StatefulWidget {
 
 class _ProjectDashHeadingProgressState
     extends State<ProjectDashHeadingProgress> {
+  late ProjectProvider _projectProvider;
+
   @override
   Widget build(BuildContext context) {
+    _projectProvider = context.watch<ProjectProvider>();
     //
     // Project Title, Creators, Mission Statement, Progress Bar
     return Column(
@@ -30,14 +35,17 @@ class _ProjectDashHeadingProgressState
           children: [
             //
             // Project Title
-            Align(
-              alignment: Alignment.centerLeft,
-              child: GradientText(
-                text: "Carbon",
-                gradients: [pink, red],
-                fontSize: max(36, 10.sp(context)),
-                fontWeight: FontWeight.bold,
-                lineHeight: 1,
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: GradientText(
+                  text: _projectProvider.selectedProject?.title ?? "",
+                  gradients: const [pink, red],
+                  fontSize: max(36, 8.sp(context)),
+                  fontWeight: FontWeight.bold,
+                  // lineHeight: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
             //
@@ -64,7 +72,7 @@ class _ProjectDashHeadingProgressState
           child: Padding(
             padding: EdgeInsets.only(top: max(10, 2.h(context))),
             child: Text(
-              "Creators: l3x, PrimeApe",
+              _projectProvider.selectedProject?.creator ?? "Unknown",
               style: TextStyle(
                   fontSize: max(12, 3.sp(context)),
                   fontWeight: FontWeight.bold,
@@ -81,7 +89,7 @@ class _ProjectDashHeadingProgressState
               Expanded(
                 flex: 4,
                 child: Text(
-                  "Turning ideas into projects and projects into companies.",
+                  "Creator: ${_projectProvider.selectedProject?.description ?? "No description found..."}",
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

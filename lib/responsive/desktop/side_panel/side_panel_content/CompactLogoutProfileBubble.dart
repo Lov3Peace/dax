@@ -151,13 +151,15 @@ class _CompactLogoutProfileBubbleState
                           scale: 1.05,
                           child: Stack(
                             children: [
-                              CarbonCircleAvatar(),
-                              const Positioned(
+                              CarbonCircleAvatar(
+                                width: max(40, 2.5.w(context)),
+                              ),
+                              Positioned(
                                 bottom: 0,
                                 right: 0,
                                 child: CircleAvatar(
                                   backgroundColor: green,
-                                  radius: 5,
+                                  radius: 0.3.w(context),
                                 ),
                               )
                             ],

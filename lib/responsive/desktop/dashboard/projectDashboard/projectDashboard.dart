@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/responsive/desktop/dashboard/ProjectsDropdown.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/events/AddEventButton.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/events/EventTile.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/events/ViewAllEventsButton.dart';
@@ -13,6 +14,8 @@ import 'package:flutter_application_1/responsive/mobile/mob_artboard_page.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
 import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
+import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/ui/tactile_button.dart';
 import 'package:flutter_application_1/util/weather_date.dart';
 import 'package:provider/provider.dart';
 
@@ -30,6 +33,7 @@ ScrollController horizontalScrollController = ScrollController();
 class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
 // Feed Socket Initialization
   // late FeedSocketIoProvider feedSocketIoProvider;
+  late ProjectProvider _projectProvider;
 
   @override
   void initState() {
@@ -38,6 +42,7 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
 
   @override
   Widget build(BuildContext context) {
+    _projectProvider = context.watch<ProjectProvider>();
     return Scaffold(
       body: SingleChildScrollView(
         physics: AlwaysScrollableScrollPhysics(),
@@ -89,13 +94,13 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                             child: WeatherDate(),
                                           ),
                                         ),
-
-                                        //
-                                        //Houses Deck Buttons
-                                        BubbleDock(
-                                            child1: CommunitiesButton(),
-                                            child2: SizedBox(),
-                                            child3: SizedBox()),
+                                        TactileButton(
+                                          child: ProjectsDropdown(
+                                            buttonPadding: 0.5.w(context),
+                                            height: max(50, 5.h(context)),
+                                            buttonColor: deckBackgroundColor,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -126,7 +131,7 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                           width: 86.w(context),
                                           constraints: const BoxConstraints(
                                               minWidth: 1200, minHeight: 1200),
-                                          borderRadius: 1.w(context),
+                                          borderRadius: 1.25.w(context),
                                           color: deckBackgroundColor,
                                           child: Container(
                                             height: 50.w(context),
@@ -141,7 +146,7 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                               spacing: max(10, 1.w(context)),
                                               children: [
                                                 Expanded(
-                                                  flex: 3,
+                                                  flex: 4,
                                                   child: Row(
                                                     children: [
                                                       const Expanded(
@@ -154,10 +159,11 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                                       Expanded(
                                                         flex: 4,
                                                         child: Container(
-                                                          margin: EdgeInsetsGeometry
-                                                              .only(
-                                                                  left: 5.w(
-                                                                      context)),
+                                                          margin:
+                                                              EdgeInsetsGeometry
+                                                                  .only(
+                                                            left: 5.w(context),
+                                                          ),
                                                           child: Row(
                                                             spacing:
                                                                 1.w(context),
@@ -217,7 +223,7 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                                 ),
                                                 //
                                                 Expanded(
-                                                  flex: 10,
+                                                  flex: 12,
                                                   child: Row(
                                                     children: [
                                                       Expanded(
@@ -227,19 +233,16 @@ class _DesktopProjectDashboardState extends State<DesktopProjectDashboard> {
                                                         children: [
                                                           Expanded(
                                                               child: Padding(
-                                                                  padding:
-                                                                      EdgeInsets
-                                                                          .fromLTRB(
-                                                                    0,
-                                                                    0.25.w(
-                                                                        context),
-                                                                    0.25.w(
-                                                                        context),
-                                                                    0.25.w(
-                                                                        context),
-                                                                  ),
-                                                                  child:
-                                                                      ProjectDashFeed())),
+                                                            padding: EdgeInsets
+                                                                .fromLTRB(
+                                                              0,
+                                                              0.25.w(context),
+                                                              0.25.w(context),
+                                                              0.25.w(context),
+                                                            ),
+                                                            child:
+                                                                ProjectDashFeed(),
+                                                          )),
                                                           Expanded(
                                                               child: Padding(
                                                             padding: EdgeInsets

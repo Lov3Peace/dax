@@ -6,15 +6,18 @@ import 'package:flutter_application_1/util/PopupDialog.dart';
 import 'package:flutter_application_1/util/auth/LoginRes.dart';
 import 'package:flutter_application_1/util/auth/launch_page/RiveLoadingAnimation.dart';
 import 'package:flutter_application_1/util/auth/registerForm.dart';
+import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
+import 'package:flutter_application_1/util/providers/projectProvider.dart';
 import 'package:flutter_application_1/util/providers/userAuthProvider.dart';
 import 'package:flutter_application_1/util/providers/userProvider.dart';
+import 'package:flutter_application_1/util/socket_io/socket_io_client.dart';
 import 'package:flutter_application_1/util/ui/tactile_button.dart';
 import 'package:get/utils.dart';
 import 'package:provider/provider.dart';
 import 'package:rive/rive.dart' as rive;
 import 'package:rive/rive.dart';
 
-class LaunchPagePasswordField extends StatelessWidget {
+class LaunchPagePasswordField extends StatefulWidget {
   LaunchPagePasswordField(
       {super.key,
       required this.passwordFocusNode,
@@ -28,22 +31,39 @@ class LaunchPagePasswordField extends StatelessWidget {
   final bool rememberMe;
 
   @override
+  State<LaunchPagePasswordField> createState() =>
+      _LaunchPagePasswordFieldState();
+}
+
+class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
+  late UserProvider _userProvider;
+  late UserAuthProvider _userAuthProvider;
+  late ProjectProvider _projectProvider;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _userProvider = context.read<UserProvider>();
+    _userAuthProvider = context.read<UserAuthProvider>();
+    _projectProvider = context.read<ProjectProvider>();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return TextField(
       autofocus: true,
-      focusNode: passwordFocusNode,
+      focusNode: widget.passwordFocusNode,
       cursorColor: red,
       style: TextStyle(fontSize: 3.sp(context)),
-      controller: passwordController,
+      controller: widget.passwordController,
       // handles pressing 'Enter'
       onSubmitted: (value) async {
         // TO-DO: MOVE THIS TO A DEDICATED WIDGET
-        final userAuthProvider = context.read<UserAuthProvider>();
-        final userProvider = context.read<UserProvider>();
-        final LoginRes res = await userAuthProvider.login(
-          usernameController.text,
-          passwordController.text,
-          rememberMe,
+        final LoginRes res = await _userAuthProvider.login(
+          widget.usernameController.text,
+          widget.passwordController.text,
+          widget.rememberMe,
         );
         if (!context.mounted) return;
         if (!res.success) {
@@ -52,13 +72,10 @@ class LaunchPagePasswordField extends StatelessWidget {
               builder: (context) {
                 return PopupDialog(message: res.error);
               });
-          passwordFocusNode.requestFocus();
+          widget.passwordFocusNode.requestFocus();
         } else {
-          userProvider.saveUsername(res.body["username"]);
-          userProvider.saveUserData(res.body);
-          userProvider.setOnlineStatus(true);
-          var status = userProvider.isOnline;
-          print("Online Status: $status");
+          _userProvider.initUserData(res);
+          _projectProvider.initProjectData(_userProvider.username);
           // Navigate to Dashboard
           showDialog(
               context: context,
@@ -71,7 +88,7 @@ class LaunchPagePasswordField extends StatelessWidget {
           });
         }
 
-        passwordController.clear();
+        widget.passwordController.clear();
       },
       obscureText: true,
       decoration: InputDecoration(
@@ -84,12 +101,10 @@ class LaunchPagePasswordField extends StatelessWidget {
           child: TactileButton(
               onTap: () async {
                 // TO-DO: MOVE THIS TO A DEDICATED WIDGET
-                final userAuthProvider = context.read<UserAuthProvider>();
-                final userProvider = context.read<UserProvider>();
-                final LoginRes res = await userAuthProvider.login(
-                  usernameController.text,
-                  passwordController.text,
-                  rememberMe,
+                final LoginRes res = await _userAuthProvider.login(
+                  widget.usernameController.text,
+                  widget.passwordController.text,
+                  widget.rememberMe,
                 );
                 if (!context.mounted) return;
                 if (!res.success) {
@@ -98,11 +113,10 @@ class LaunchPagePasswordField extends StatelessWidget {
                       builder: (context) {
                         return PopupDialog(message: res.error);
                       });
-                  passwordFocusNode.requestFocus();
+                  widget.passwordFocusNode.requestFocus();
                 } else {
-                  userProvider.saveUsername(res.body["username"]);
-                  userProvider.saveUserData(res.body);
-                  userProvider.setOnlineStatus(true);
+                  _userProvider.initUserData(res);
+                  _projectProvider.initProjectData(_userProvider.username);
                   // Navigate to Dashboard
                   showDialog(
                       context: context,
@@ -114,7 +128,7 @@ class LaunchPagePasswordField extends StatelessWidget {
                     router.go("/");
                   });
                 }
-                passwordController.clear();
+                widget.passwordController.clear();
               },
               scale: 1.1,
               child: Icon(

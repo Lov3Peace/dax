@@ -11,7 +11,7 @@ import 'package:flutter_application_1/util/ui/tactile_button.dart';
 import 'package:provider/provider.dart';
 
 class CarbonSearchBox extends StatefulWidget {
-  CarbonSearchBox({
+  const CarbonSearchBox({
     super.key,
     required this.fetch,
     required this.selectedOptions,
@@ -70,8 +70,8 @@ class _CarbonSearchBoxState extends State<CarbonSearchBox> {
         _connections.add(conn.senderUsername);
       }
     }
-    print("Connections: ${_connectionsProvider.connections}");
-    // Attach a global key handler to the shared focus node.
+    // print("Connections: ${_connectionsProvider.connections}");
+    // // Attach a global key handler to the shared focus node.
     // It will catch Backspace and remove the last selected chip.
     _focusNode.onKeyEvent = (node, event) {
       if (event is KeyDownEvent &&
@@ -263,8 +263,8 @@ class _CarbonSearchBoxState extends State<CarbonSearchBox> {
                         borderRadius:
                             BorderRadius.circular(max(10, 0.5.w(context))),
                         color: isHighlighted
-                            ? darkGrey.withValues(alpha: 0.2)
-                            : deckBackgroundColor,
+                            ? darkGrey.withValues(alpha: 0.8)
+                            : deckBackgroundColor.withAlpha(200),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

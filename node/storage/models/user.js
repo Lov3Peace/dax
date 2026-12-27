@@ -26,7 +26,11 @@ const userSchema = new mongoose.Schema({
     general: {
       language: { type: String, default: "en" },
       timezone: { type: String, default: "system" },
-      dateFormat: { type: String, default: "MM/DD/YYYY" },
+      dateFormat: {
+        type: String,
+        enum: ["MM/DD/YYYY", "DD/MM/YYYY", "YYYY-MM-DD"],
+        default: "MM/DD/YYYY",
+      },
       landingPage: { type: String, default: "dashboard" },
     },
 
@@ -36,7 +40,11 @@ const userSchema = new mongoose.Schema({
         enum: ["dark", "light", "system"],
         default: "dark",
       },
-      density: { type: String, default: "compact" },
+      density: {
+        type: String,
+        enum: ["compact", "comfortable"],
+        default: "compact",
+      },
       animations: { type: Boolean, default: true },
     },
 
@@ -64,12 +72,25 @@ const userSchema = new mongoose.Schema({
 
     collaboration: {
       preferredRoles: { type: [String], default: [] },
-      projectInvitations: { type: String, default: "connections" },
-      weeklyAvailability: { type: Number, default: 0 },
+      projectInvitations: {
+        type: String,
+        enum: ["everyone", "connections", "nobody"],
+        default: "connections",
+      },
+      weeklyAvailability: {
+        type: Number,
+        default: 0,
+        min: 0,
+        max: 168,
+      },
     },
 
     connections: {
-      connectionRequests: { type: String, default: "everyone" },
+      connectionRequests: {
+        type: String,
+        enum: ["everyone", "nobody"],
+        default: "everyone",
+      },
       suggestedConnections: { type: Boolean, default: true },
       showMutualConnections: { type: Boolean, default: true },
     },
@@ -77,7 +98,11 @@ const userSchema = new mongoose.Schema({
     communication: {
       readReceipts: { type: Boolean, default: true },
       typingIndicators: { type: Boolean, default: true },
-      groupInvitations: { type: String, default: "connections" },
+      groupInvitations: {
+        type: String,
+        enum: ["everyone", "connections", "nobody"],
+        default: "connections",
+      },
       messagePreviews: { type: Boolean, default: true },
     },
 
@@ -92,7 +117,11 @@ const userSchema = new mongoose.Schema({
     },
 
     privacy: {
-      profileVisibility: { type: String, default: "everyone" },
+      profileVisibility: {
+        type: String,
+        enum: ["everyone", "connections", "private"],
+        default: "everyone",
+      },
       showOnlineStatus: { type: Boolean, default: true },
       showLastSeen: { type: Boolean, default: true },
       searchDiscoverability: { type: Boolean, default: true },
@@ -102,15 +131,28 @@ const userSchema = new mongoose.Schema({
       enabled: { type: Boolean, default: false },
       quietHours: {
         enabled: { type: Boolean, default: false },
-        start: { type: String, default: "22:00" },
-        end: { type: String, default: "07:00" },
+        start: {
+          type: String,
+          default: "22:00",
+          match: /^([01]\d|2[0-3]):[0-5]\d$/,
+        },
+        end: {
+          type: String,
+          default: "07:00",
+          match: /^([01]\d|2[0-3]):[0-5]\d$/,
+        },
       },
     },
 
     accessibility: {
       reducedMotion: { type: Boolean, default: false },
       highContrast: { type: Boolean, default: false },
-      textScale: { type: Number, default: 1.0 },
+      textScale: {
+        type: Number,
+        default: 1.0,
+        min: 0.8,
+        max: 2.0,
+      },
     },
 
     security: {

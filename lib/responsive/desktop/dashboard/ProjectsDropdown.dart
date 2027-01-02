@@ -1,7 +1,7 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter_application_1/responsive/desktop/desk_decks.dart';
 import 'package:flutter_application_1/util/imports.dart';
-import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/providers/ProjectProvider.dart';
 import 'package:provider/provider.dart';
 
 class ProjectsDropdown extends StatelessWidget {

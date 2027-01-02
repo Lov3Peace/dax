@@ -135,7 +135,8 @@ class _LogoutState extends State<Logout> {
                                     tag: 'profileHeroTag',
                                     flightShuttleBuilder: flightShuttleBuilder,
                                     child: Center(
-                                      child: ProfilePopup(),
+                                      child: ProfilePopup(
+                                          username: _userProvider.username),
                                     ),
                                   );
                                 },
@@ -145,19 +146,9 @@ class _LogoutState extends State<Logout> {
                             );
                           },
                           scale: 1.05,
-                          child: Stack(
-                            children: [
-                              CarbonCircleAvatar(),
-                              Positioned(
-                                bottom: 0,
-                                right: 0,
-                                child: CircleAvatar(
-                                  backgroundColor:
-                                      _userProvider.isOnline ? green : red,
-                                  radius: 5,
-                                ),
-                              )
-                            ],
+                          child: CarbonCircleAvatar(
+                            username: _userProvider.username,
+                            statusColor: _userProvider.isOnline ? green : red,
                           ),
                         ),
                       ),

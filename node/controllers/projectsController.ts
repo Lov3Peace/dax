@@ -212,7 +212,7 @@ export const createNewProject = async (req, res) => {
       schemaName,
       tableName,
     );
-    console.log("Insert Query: ", insertQuery);
+    // console.log("Insert Query: ", insertQuery);
     await pgClient.query("BEGIN");
     await pgClient.query(insertQuery, values);
     await pgClient.query("COMMIT");
@@ -300,10 +300,13 @@ export const getProjectData = async (req, res) => {
 };
 // Join Room for Project Feed by PID
 export const joinProjectRoom = (socket) => {
-  socket.on("joinProjectRoom", (pid) => {
-    socket.join(pid.toString());
-    console.log(`Socket ${socket.id} Joined Room Successfully`);
-    socket.emit("roomJoined", pid);
+  socket.on("joinProjectRoom", (pid, username) => {
+    socket.data.username = username;
+    const room = `PID: ${pid.toString()}`;
+    socket.join(room);
+    console.log(`Socket ${socket.id} Joined Room ${room} Successfully`);
+    // console.log(`Socket Data: ${Object.entries(socket.data)}`);
+    io.to(pid).emit("roomJoined", { pid, username });
   });
 };
 
@@ -328,14 +331,14 @@ export const createProjectFeedPost = async (socket) => {
         [pid, username, event_type, content],
       );
       newPost = newPost.rows[0];
-      console.log("Feed: ", newPost);
+      // console.log("Feed: ", newPost);
 
       await pgClient.query("COMMIT");
 
-      console.log(`Emitting feedUpdate to Room: ${pid}...`);
+      // console.log(`Emitting feedUpdate to Room: ${pid}...`);
       ack();
       // Emit to Specific Room
-      io.to(pid.toString()).emit("feedUpdate", newPost);
+      io.to(`PID: ${pid.toString()}`).emit("feedUpdate", newPost);
     } catch (e) {
       await pgClient.query("ROLLBACK");
       logger.error(`Error Creating New Project Feed Post: ${e}`);
@@ -349,7 +352,7 @@ export const getProjectFeed = (socket) => {
   socket.on("getProjectFeed", async (pid) => {
     // Join Room for PID
 
-    console.log("Socket ID for getProjectFeed: ", socket.id, pid);
+    // console.log("Socket ID for getProjectFeed: ", socket.id, pid);
     console.log(`Retrieving Project Feed for PID: ${pid}`);
     // Query DB for Posts Based on PID
     try {
@@ -365,12 +368,29 @@ export const getProjectFeed = (socket) => {
       // console.log("Feed: ", feed.rows);
 
       await pgClient.query("COMMIT");
-      console.log(`Feed Rows: ${feed.rows}`);
+      // console.log(`Feed Rows: ${feed.rows}`);
       socket.emit("feedResponse", feed.rows);
     } catch (e) {
       await pgClient.query("ROLLBACK");
       logger.error(`Error Querying for Project Feed: ${e}`);
       console.log(`Error Querying for Project Feed: ${e}`);
     }
+  });
+};
+
+export const onlineTeammates = (socket) => {
+  socket.on("getProjectTeammates", async (pid) => {
+    const room = `PID: ${pid}`;
+    console.log(`Socket PID: ${pid}`);
+    const sockets = await io.in(room).fetchSockets();
+    // console.log(sockets.map((s) => ({ id: s.id, username: s.data?.username })));
+    const teammates = [
+      ...new Set(
+        sockets.map((sock) => ({ pid: pid, username: sock.data?.username })),
+      ),
+    ];
+    console.log(`Teammates: ${JSON.stringify(teammates)}`);
+    console.log(typeof pid, JSON.stringify(pid));
+    io.to(room).emit("teammatesOnProject", teammates);
   });
 };

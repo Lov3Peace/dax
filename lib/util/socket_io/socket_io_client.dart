@@ -1,5 +1,5 @@
 import 'package:flutter_application_1/main.dart';
-import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/providers/ProjectProvider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
 

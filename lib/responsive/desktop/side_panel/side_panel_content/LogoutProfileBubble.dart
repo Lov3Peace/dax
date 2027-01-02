@@ -10,7 +10,7 @@ import 'package:flutter_application_1/util/auth/registerForm.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/main.dart';
 import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
-import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/providers/ProjectProvider.dart';
 import 'package:flutter_application_1/util/ui/CarbonCircleAvatar.dart';
 import 'package:flutter_application_1/util/ui/pillButton.dart';
 import 'package:flutter_application_1/util/ui/tactile_button.dart';
@@ -155,7 +155,11 @@ class _LogoutProfileBubbleState extends State<LogoutProfileBubble> {
                           scale: 1.05,
                           child: Stack(
                             children: [
-                              CarbonCircleAvatar(width: 2.5.w(context)),
+                              CarbonCircleAvatar(
+                                  username: _userProvider.username,
+                                  statusColor:
+                                      _userProvider.isOnline ? green : red,
+                                  width: 2.5.w(context)),
                               Positioned(
                                 bottom: 0,
                                 right: 0,
@@ -241,9 +245,7 @@ class _LogoutProfileBubbleState extends State<LogoutProfileBubble> {
                               print(
                                   "Socket after logout: ${SocketIoClient.socket.connected}");
                               _userProvider.setOnlineStatus(false);
-                              _projectProvider.userPids.clear();
                               _userProvider.updateUsername('');
-                              // SocketIoClient.socket.disconnect();
                               router.go("/launch");
                             }
                           },

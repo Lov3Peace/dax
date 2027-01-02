@@ -1,5 +1,6 @@
 import 'package:flutter_application_1/responsive/desktop/desk_decks.dart';
 import 'package:flutter_application_1/util/imports.dart';
+import 'package:flutter_application_1/util/providers/ConnectionsSocketIoProvider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_application_1/util/providers/MessagesSocketIoProvider.dart';
 import 'package:intl/intl.dart';
@@ -11,12 +12,12 @@ class ChatWindow extends StatefulWidget {
   const ChatWindow({
     super.key,
     required this.conversationId,
-    required this.username,
+    required this.recipientUsername,
     required this.onClose,
   });
 
   final String? conversationId;
-  final String username;
+  final String recipientUsername;
   final VoidCallback onClose;
 
   @override
@@ -26,7 +27,7 @@ class ChatWindow extends StatefulWidget {
 class _ChatWindowState extends State<ChatWindow> {
   final TextEditingController _messageController = TextEditingController();
 
-  late MessagesProvider messagesProvider;
+  late MessagesProvider _messagesProvider;
   DateTime? _lastTyping;
 
   void onTyping(String value) {
@@ -36,7 +37,7 @@ class _ChatWindowState extends State<ChatWindow> {
 
     if (_lastTyping == null ||
         now.difference(_lastTyping!).inMilliseconds >= 1000) {
-      SocketIoClient.socket.emit("typing", widget.username);
+      SocketIoClient.socket.emit("typing", widget.recipientUsername);
       _lastTyping = now;
     }
   }
@@ -47,7 +48,7 @@ class _ChatWindowState extends State<ChatWindow> {
     if (content.isEmpty || !SocketIoClient.socket.connected) return;
 
     SocketIoClient.socket.emit("sendMessage", {
-      "receiver": widget.username,
+      "receiver": widget.recipientUsername,
       "content": content,
     });
 
@@ -58,9 +59,9 @@ class _ChatWindowState extends State<ChatWindow> {
   void initState() {
     super.initState();
 
-    messagesProvider = context.read<MessagesProvider>();
+    _messagesProvider = context.read<MessagesProvider>();
 
-    messagesProvider.setActiveConversation(widget.conversationId);
+    _messagesProvider.setActiveConversation(widget.conversationId);
 
     if (widget.conversationId != null) {
       SocketIoClient.socket.emit(
@@ -72,7 +73,7 @@ class _ChatWindowState extends State<ChatWindow> {
 
   @override
   void dispose() {
-    messagesProvider.setActiveConversation(null);
+    _messagesProvider.setActiveConversation(null);
     _messageController.dispose();
     super.dispose();
   }
@@ -80,22 +81,32 @@ class _ChatWindowState extends State<ChatWindow> {
   @override
   Widget build(BuildContext context) {
     final username = context.watch<UserProvider>().username;
-    final provider = context.watch<MessagesProvider>();
+    final messagesProvider = context.watch<MessagesProvider>();
+    final connectionsProvider = context.watch<ConnectionsProvider>();
+    final recipientConnectionData = connectionsProvider.connections.firstWhere(
+        (connection) =>
+            connection.receiverUsername == username ||
+            connection.senderUsername == username);
+    String recipientUsername =
+        recipientConnectionData.receiverUsername == username
+            ? recipientConnectionData.senderUsername
+            : recipientConnectionData.receiverUsername;
+    bool recipientIsOnline = recipientConnectionData.online;
 
     String? conversationId = widget.conversationId;
 
     if (conversationId == null) {
-      for (final conversation in provider.conversations) {
-        if (conversation.username == widget.username) {
+      for (final conversation in messagesProvider.conversations) {
+        if (conversation.username == widget.recipientUsername) {
           conversationId = conversation.conversationId;
           break;
         }
       }
     }
 
-    provider.setActiveConversation(conversationId);
+    messagesProvider.setActiveConversation(conversationId);
 
-    final messages = provider.messages
+    final messages = messagesProvider.messages
         .where(
           (message) => message.conversationId == conversationId,
         )
@@ -123,11 +134,14 @@ class _ChatWindowState extends State<ChatWindow> {
               padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
-                  CarbonCircleAvatar(width: 34),
+                  CarbonCircleAvatar(
+                      username: recipientUsername,
+                      statusColor: recipientIsOnline ? green : red,
+                      width: 34),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      widget.username,
+                      widget.recipientUsername,
                       style: GoogleFonts.montserrat(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -235,13 +249,13 @@ class _ChatWindowState extends State<ChatWindow> {
             Divider(color: deckBorderColor, height: 1),
 
             // Typing Indicator
-            if (provider.isTyping(widget.username))
+            if (messagesProvider.isTyping(widget.recipientUsername))
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    "${widget.username} is typing...",
+                    "${widget.recipientUsername} is typing...",
                     style: GoogleFonts.montserrat(
                       fontSize: 10,
                       color: Colors.white54,
@@ -301,7 +315,7 @@ void openChatWindow(
           ),
           child: ChatWindow(
             conversationId: conversationId,
-            username: username,
+            recipientUsername: username,
             onClose: () {
               Navigator.of(dialogContext).pop();
             },

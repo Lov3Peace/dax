@@ -90,7 +90,10 @@ class ConnectionRequestsTable extends StatelessWidget {
                   child: Row(
                     children: [
                       const Spacer(),
-                      CarbonCircleAvatar(width: max(40, 4.w(context))),
+                      CarbonCircleAvatar(
+                          username: connection.senderUsername,
+                          statusColor: tran,
+                          width: max(40, 4.w(context))),
                       Expanded(
                         child: Padding(
                           padding:

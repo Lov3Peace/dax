@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/main.dart';
 import 'package:flutter_application_1/util/auth/LoginRes.dart';
@@ -100,8 +99,9 @@ class ProjectProvider with ChangeNotifier {
     if (_userPids.isNotEmpty) {
       await fetchProjectData(_userPids);
       for (final pid in _userPids) {
-        SocketIoClient.socket.emit("joinProjectRoom", pid);
+        SocketIoClient.socket.emit("joinProjectRoom", [pid, username]);
         SocketIoClient.socket.emit("getProjectFeed", pid);
+        SocketIoClient.socket.emit("getProjectTeammates", pid);
       }
     }
     notifyListeners();

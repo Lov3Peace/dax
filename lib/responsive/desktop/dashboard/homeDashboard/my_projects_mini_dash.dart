@@ -3,11 +3,12 @@ import 'dart:math' as math;
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter_animation_progress_bar/flutter_animation_progress_bar.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/ProjectsDropdown.dart';
+import 'package:flutter_application_1/responsive/desktop/dashboard/homeDashboard/TeamWidget.dart';
 import 'package:flutter_application_1/responsive/desktop/dashboard/projectDashboard/projectDashFeed.dart';
 import 'package:flutter_application_1/responsive/desktop/desk_decks.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
-import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/providers/ProjectProvider.dart';
 import 'package:flutter_application_1/util/providers/userProvider.dart';
 import 'package:flutter_application_1/util/ui/CarbonCircleAvatar.dart';
 import 'package:flutter_application_1/util/ui/ShimmerButton.dart';
@@ -34,7 +35,6 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     _projectProvider = context.read<ProjectProvider>();
     _feedSocketIoProvider = context.read<FeedSocketIoProvider>();
@@ -242,54 +242,7 @@ class _MyProjectsMiniDashDeckState extends State<MyProjectsMiniDashDeck> {
                   Expanded(
                     child: Column(
                       children: [
-                        Expanded(
-                          flex: 2,
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                                max(5, 0.25.w(context)),
-                                0,
-                                0,
-                                max(5, 0.25.w(context))),
-                            child: BlurryContainer(
-                              color: tran,
-                              padding: EdgeInsets.all(0.85.w(context)),
-                              constraints: const BoxConstraints(
-                                  minWidth: 250, minHeight: 150),
-                              borderRadius: max(20, 1.25.w(context)),
-                              child: Column(
-                                children: [
-                                  Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Text("Team",
-                                        style: TextStyle(
-                                          fontSize: max(20, 3.5.sp(context)),
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.grey,
-                                        )),
-                                  ),
-                                  // Expanded(
-                                  //   child: ListView.builder(
-                                  //       scrollDirection: Axis.horizontal,
-                                  //       itemCount: _projectProvider
-                                  //               .selectedProject
-                                  //               ?.teammates
-                                  //               .length ??
-                                  //           0,
-                                  //       itemBuilder: (context, index) {
-                                  //         return Padding(
-                                  //           padding: EdgeInsets.only(
-                                  //               right: max(5, 0.25.w(context))),
-                                  //           child: CarbonCircleAvatar(
-                                  //             width: max(40, 3.w(context)),
-                                  //           ),
-                                  //         );
-                                  //       }),
-                                  // )
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+                        const Expanded(flex: 2, child: TeamWidget()),
                         //
                         // Current Workload
                         Expanded(

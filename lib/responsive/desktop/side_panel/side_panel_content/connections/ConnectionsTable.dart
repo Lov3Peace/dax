@@ -108,6 +108,8 @@ class ConnectionsTable extends StatelessWidget {
                     children: [
                       const Spacer(),
                       CarbonCircleAvatar(
+                        username: username,
+                        statusColor: tran,
                         width: max(40, 4.w(context)),
                       ),
                       Expanded(

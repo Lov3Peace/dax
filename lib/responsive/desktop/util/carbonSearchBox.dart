@@ -193,11 +193,11 @@ class _CarbonSearchBoxState extends State<CarbonSearchBox> {
           ),
           onChanged: (input) async {
             if (input.isEmpty) return;
-            final res = await widget.fetch(input);
-            setState(() {
-              _userList = res;
-            });
-            print("onchanged _userList: $_userList");
+            // final res = await widget.fetch(input);
+            // setState(() {
+            //   _userList = res;
+            // });
+            // print("onchanged _userList: $_userList");
           },
           onSubmitted: (selection) {
             if (_searchController.text.isEmpty) return;
@@ -231,10 +231,13 @@ class _CarbonSearchBoxState extends State<CarbonSearchBox> {
                 // padding: EdgeInsetsDirectional.all(
                 //     max(10, 1.w(context))),
                 itemBuilder: (context, index) {
+                  String username = options.elementAt(index);
+                  bool isOnline = _userList.elementAt(index)["online"] as bool;
                   int localHighlightedIndex =
                       AutocompleteHighlightedOption.of(context);
                   highlightedIndex = localHighlightedIndex;
                   bool isHighlighted = localHighlightedIndex == index;
+
                   if (_optionsList.isEmpty) {
                     return Container(
                       padding: EdgeInsetsGeometry.all(1.w(context)),
@@ -258,12 +261,13 @@ class _CarbonSearchBoxState extends State<CarbonSearchBox> {
                       }
                     },
                     child: Container(
-                      padding: EdgeInsetsGeometry.all(1.w(context)),
+                      padding: EdgeInsetsGeometry.symmetric(
+                          horizontal: 1.w(context), vertical: 0.25.w(context)),
                       decoration: BoxDecoration(
                         borderRadius:
                             BorderRadius.circular(max(10, 0.5.w(context))),
                         color: isHighlighted
-                            ? darkGrey.withValues(alpha: 0.8)
+                            ? Color.fromRGBO(35, 35, 35, 0.9)
                             : deckBackgroundColor.withAlpha(200),
                       ),
                       child: Row(
@@ -272,7 +276,9 @@ class _CarbonSearchBoxState extends State<CarbonSearchBox> {
                           Row(
                             spacing: 1.w(context),
                             children: [
-                              CarbonCircleAvatar(),
+                              CarbonCircleAvatar(
+                                  username: username,
+                                  statusColor: isOnline ? green : red),
                               Text(
                                 options.elementAt(index),
                                 style:
@@ -281,13 +287,8 @@ class _CarbonSearchBoxState extends State<CarbonSearchBox> {
                             ],
                           ),
                           Text(
-                            _userList.elementAt(index)["online"]
-                                ? "Online"
-                                : "Offline",
-                            style: TextStyle(
-                                color: _userList.elementAt(index)["online"]
-                                    ? green
-                                    : red),
+                            isOnline ? "Online" : "Offline",
+                            style: TextStyle(color: isOnline ? green : red),
                           ),
                         ],
                       ),
@@ -303,9 +304,18 @@ class _CarbonSearchBoxState extends State<CarbonSearchBox> {
         );
       },
       // The logic for building the options dropdown list
-      optionsBuilder: (TextEditingValue textEditingValue) {
+      optionsBuilder: (TextEditingValue textEditingValue) async {
         if (textEditingValue.text == '') {
           return [];
+        }
+        if (textEditingValue.text.length > 1) {
+          await Future.delayed(1.seconds, () async {
+            final res = await widget.fetch(textEditingValue.text);
+            setState(() {
+              _userList = res;
+            });
+            print("onchanged _userList: $_userList");
+          });
         }
 
         // Show users that match the search query and are not in the _selectedOptions list once the search is at least 2 characters
@@ -334,5 +344,9 @@ class _CarbonSearchBoxState extends State<CarbonSearchBox> {
         });
       },
     );
+  }
+
+  debounce(Duration delay, callback) {
+    return Future.delayed(delay, callback);
   }
 }

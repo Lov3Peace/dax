@@ -8,7 +8,8 @@ import 'package:flutter_application_1/util/auth/launch_page/LaunchPagePasswordFi
 import 'package:flutter_application_1/util/auth/registerForm.dart';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
-import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/providers/TeamSocketIoProvider.dart';
+import 'package:flutter_application_1/util/providers/ProjectProvider.dart';
 import 'package:flutter_application_1/util/ui/pillButton.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:rive/rive.dart';
@@ -41,20 +42,23 @@ class _LaunchPageState extends State<LaunchPage> with AnimationMixin {
     // Instantiate Providers and run initLoginCheck in Future.microtask to protect the context. (Runs the Future right after the widget is mounted in the
     // widget tree)
     Future.microtask(() async {
-      final userAuthProvider = context.read<UserAuthProvider>();
-      final userProvider = context.read<UserProvider>();
-      final projectProvider = context.read<ProjectProvider>();
-      final feedSocketIoProvider = context.read<FeedSocketIoProvider>();
-      final LoginRes res = await userAuthProvider.initLoginCheck();
+      final _userAuthProvider = context.read<UserAuthProvider>();
+      final _userProvider = context.read<UserProvider>();
+      final _projectProvider = context.read<ProjectProvider>();
+      final _feedSocketIoProvider = context.read<FeedSocketIoProvider>();
+      final _teamSocketIoProvider = context.read<TeamSocketIoProvider>();
+      final LoginRes res = await _userAuthProvider.initLoginCheck();
 
       // check if widget still mounted (async gap)
       if (!context.mounted) return;
 
       print(res.success);
       if (res.success == true && res.body["rememberMe"] == "true") {
-        logger.w("Initializing User Data!!");
-        userProvider.initUserData(res);
-        projectProvider.initProjectData(res);
+        logger.i("Initializing User Data!!");
+        _userProvider.initUserData(res);
+        _feedSocketIoProvider.enableFeed();
+        _teamSocketIoProvider.enableTeams();
+        _projectProvider.initProjectData(_userProvider.username);
 
         showDialog(
             context: context,

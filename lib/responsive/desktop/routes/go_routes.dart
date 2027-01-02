@@ -22,8 +22,7 @@ final GoRouter router = GoRouter(
     return ErrorPage();
   },
   redirect: (BuildContext context, GoRouterState state) {
-    var userAuthProvider =
-        Provider.of<UserAuthProvider>(context, listen: false);
+    final userAuthProvider = context.read<UserAuthProvider>();
     if (!userAuthProvider.isLoggedIn) {
       // Using PageRouteBuilder for smoother routing animation
       return "/launch";

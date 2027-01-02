@@ -46,42 +46,6 @@ class _CompactLogoutProfileBubbleState
   double cancelButtonOpacity = 0;
 
   late UserProvider _userProvider;
-//
-// Logout Function
-  final logoutEndpoint = Uri.parse("$hostname/api/logout");
-  Future logout() async {
-    try {
-      // Hitting the Login endpoint
-      print('Fetching...');
-      final client = httpClient.BrowserClient()..withCredentials = true;
-      final username = _userProvider.username;
-      print("Got Username: $username");
-      var res = await client
-          .post(
-            logoutEndpoint,
-            headers: {"Content-Type": "application/json"},
-            body: jsonEncode({"username": username}),
-          )
-          .timeout(const Duration(seconds: 5));
-      // final body = json.decode(res.body);
-      // cookie.sameSite
-      // cookie.maxAge = 30;
-      print('Fetched...');
-      print(res.body);
-      if (res.statusCode == 200 && mounted) {
-        var userAuthProvider =
-            Provider.of<UserAuthProvider>(context, listen: false);
-        userAuthProvider.loggedOut();
-        return true;
-      } else {
-        logger.e("Unable to log out");
-        return false;
-      }
-    } catch (e) {
-      // showErrorMessage('Could not log out - try again later. $e', context);
-      print('Could not log out - try again later. $e');
-    }
-  }
 
   @override
   void initState() {
@@ -149,21 +113,10 @@ class _CompactLogoutProfileBubbleState
                             );
                           },
                           scale: 1.05,
-                          child: Stack(
-                            children: [
-                              CarbonCircleAvatar(
-                                width: max(40, 2.5.w(context)),
-                              ),
-                              Positioned(
-                                bottom: 0,
-                                right: 0,
-                                child: CircleAvatar(
-                                  backgroundColor: green,
-                                  radius: 0.3.w(context),
-                                ),
-                              )
-                            ],
-                          ),
+                          child: CarbonCircleAvatar(
+                              username: _userProvider.username,
+                              statusColor: _userProvider.isOnline ? green : red,
+                              width: 2.5.w(context)),
                         ),
                       ),
                     )),
@@ -264,7 +217,9 @@ class _CompactLogoutProfileBubbleState
                         child: TactileButton(
                           scale: 1.05,
                           onTap: () async {
-                            bool res = await logout();
+                            final userAuthProvider =
+                                context.read<UserAuthProvider>();
+                            bool res = await userAuthProvider.logout(context);
                             if (!res && mounted) {
                               showPopupMessage("Unable to log out!", context);
                             } else {

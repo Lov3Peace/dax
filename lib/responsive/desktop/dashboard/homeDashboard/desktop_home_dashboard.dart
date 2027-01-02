@@ -14,7 +14,8 @@ import 'package:flutter_application_1/responsive/mobile/mob_artboard_page.dart';
 import 'package:flutter_application_1/util/logger/CarbonLogger.dart';
 import 'package:flutter_application_1/util/providers/ConnectionsSocketIoProvider.dart';
 import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
-import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/providers/ProjectProvider.dart';
+import 'package:flutter_application_1/util/providers/TeamSocketIoProvider.dart';
 import 'package:flutter_application_1/util/providers/userProvider.dart';
 import 'package:flutter_application_1/util/weather_date.dart';
 import 'package:http/browser_client.dart' as httpClient;
@@ -49,10 +50,14 @@ late ConnectionsProvider connectionProvider;
 late FeedSocketIoProvider feedSocketIoProvider;
 
 class _DesktopDashboardState extends State<DesktopDashboard> {
+  late TeamSocketIoProvider _teamProvider;
+
   @override
   void initState() {
+    super.initState();
     _userProvider = context.read<UserProvider>();
     _projectProvider = context.read<ProjectProvider>();
+    _teamProvider = context.read<TeamSocketIoProvider>();
 
     // Get Weather for User's Current Location
     final locationServicesProvider = context.read<LocationServicesProvider>();
@@ -60,7 +65,7 @@ class _DesktopDashboardState extends State<DesktopDashboard> {
 
     // Get Feed for Project on Home Dashboard (Feed widget is watching with context.watch())
     feedSocketIoProvider = context.read<FeedSocketIoProvider>();
-    feedSocketIoProvider.enableFeed();
+    // feedSocketIoProvider.enableFeed();
 
 // Enable User Connections
     connectionProvider = context.read<ConnectionsProvider>();
@@ -72,15 +77,23 @@ class _DesktopDashboardState extends State<DesktopDashboard> {
     final messagesProvider = context.read<MessagesProvider>();
 
     if (SocketIoClient.socket.connected) {
-      _projectProvider.initProjectData(_userProvider.username);
+      // _projectProvider.initProjectData(_userProvider.username);
+      _teamProvider.enableTeams();
       messagesProvider.enableMessages();
     } else {
       SocketIoClient.socket.once("connect", (_) {
+        _projectProvider.initProjectData(_userProvider.username);
         messagesProvider.enableMessages();
       });
     }
+  }
 
-    super.initState();
+  @override
+  void dispose() {
+    // Turn Off Sockets After Leaving the Page (dont need them persistent)
+    _teamProvider.disableTeams();
+    feedSocketIoProvider.disableFeed();
+    super.dispose();
   }
 
 //globals
@@ -130,6 +143,7 @@ class _DesktopDashboardState extends State<DesktopDashboard> {
                             child: Column(
                               children: [
                                 Expanded(
+                                  flex: 14,
                                   child: Row(
                                     children: [
                                       Expanded(
@@ -280,6 +294,7 @@ class _DesktopDashboardState extends State<DesktopDashboard> {
                                 //
                                 // MyProjectsMiniDashDeck
                                 Expanded(
+                                  flex: 15,
                                   child: Padding(
                                     padding: EdgeInsets.all(
                                         math.max(5, 0.25.w(context))),
@@ -314,12 +329,5 @@ class _DesktopDashboardState extends State<DesktopDashboard> {
         ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    // Turn Off Sockets After Leaving the Page (dont need them persistent)
-    feedSocketIoProvider.disableFeed();
-    super.dispose();
   }
 }

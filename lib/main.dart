@@ -2,10 +2,11 @@ import 'dart:async';
 import 'package:flutter_application_1/util/imports.dart';
 import 'package:flutter_application_1/util/providers/ConnectionsSocketIoProvider.dart';
 import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
+import 'package:flutter_application_1/util/providers/TeamSocketIoProvider.dart';
 import 'package:flutter_application_1/util/providers/appStateProvider.dart';
 import 'package:flutter_application_1/util/providers/locationServicesProvider.dart';
 import 'package:flutter_application_1/util/providers/profileSocketIoProvider.dart';
-import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/providers/ProjectProvider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_application_1/util/socket_io/socket_io_client.dart';
@@ -31,6 +32,7 @@ Future main() async {
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => UserAuthProvider()),
         ChangeNotifierProvider(create: (_) => ProjectProvider()),
+        ChangeNotifierProvider(create: (_) => TeamSocketIoProvider()),
         ChangeNotifierProvider(create: (_) => LocationServicesProvider()),
         ChangeNotifierProvider(create: (_) => FeedSocketIoProvider()),
         ChangeNotifierProvider(create: (_) => ConnectionsProvider()),
@@ -66,9 +68,8 @@ class _MyAppState extends State<MyApp> {
     final feedSocketIoProvider = context.read<FeedSocketIoProvider>();
     SocketIoClient.socket.connect();
     SocketIoClient.socket.on("connected", (res) => logger.w(res));
-    SocketIoClient.socket.onReconnect((_) {
-      feedSocketIoProvider.joinProjectRoom(1);
-    });
+    // TO-DO
+    SocketIoClient.socket.onReconnect((_) {});
   }
 
   @override

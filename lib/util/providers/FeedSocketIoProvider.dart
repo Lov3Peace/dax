@@ -7,15 +7,6 @@ class FeedSocketIoProvider extends ChangeNotifier {
   Map<String, List> projectFeeds = {};
   bool showNewPostTextBox = false;
 
-//
-// Join Room for Project
-  void joinProjectRoom(pid) {
-    SocketIoClient.socket.emit("joinProjectRoom", pid);
-    SocketIoClient.socket.on("roomJoined", (_) {
-      logger.i("Feed Room Joined Successfully");
-    });
-  }
-
 // Named Handler for the Socket Event
   void _createFeed(res) {
     List feed = res[0];

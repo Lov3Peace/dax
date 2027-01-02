@@ -5,6 +5,7 @@ import { Pool } from "pg";
 import {
   createProjectFeedPost,
   getProjectFeed,
+  onlineTeammates,
   joinProjectRoom,
   updateProjectCategoriesCollection,
 } from "./controllers/projectsController.ts";
@@ -98,8 +99,10 @@ io.on("connection", (socket) => {
   joinProjectRoom(socket);
   // Create Project Feed Post Based on PID
   createProjectFeedPost(socket);
-  // // Get Project Feed Based on PID
+  // Get Project Feed Based on PID
   getProjectFeed(socket);
+  // Get Teammates
+  onlineTeammates(socket);
   // Join User Room by Username
   joinUserRoom(socket);
   // Send a Connection Request

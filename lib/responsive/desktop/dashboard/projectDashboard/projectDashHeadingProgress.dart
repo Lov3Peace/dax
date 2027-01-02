@@ -2,7 +2,7 @@ import 'package:flutter_animation_progress_bar/flutter_animation_progress_bar.da
 import 'package:flutter_application_1/responsive/desktop/desk_decks.dart';
 import 'package:flutter_application_1/responsive/desktop/util/scaledButton.dart';
 import 'package:flutter_application_1/util/imports.dart';
-import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/providers/ProjectProvider.dart';
 import 'package:flutter_application_1/util/ui/pillButton.dart';
 import 'package:flutter_application_1/util/ui/tactile_button.dart';
 import 'package:provider/provider.dart';
@@ -72,7 +72,7 @@ class _ProjectDashHeadingProgressState
           child: Padding(
             padding: EdgeInsets.only(top: max(10, 2.h(context))),
             child: Text(
-              _projectProvider.selectedProject?.creator ?? "Unknown",
+              "Creator: ${_projectProvider.selectedProject?.creator ?? "Unknown"}",
               style: TextStyle(
                   fontSize: max(12, 3.sp(context)),
                   fontWeight: FontWeight.bold,
@@ -89,7 +89,8 @@ class _ProjectDashHeadingProgressState
               Expanded(
                 flex: 4,
                 child: Text(
-                  "Creator: ${_projectProvider.selectedProject?.description ?? "No description found..."}",
+                  _projectProvider.selectedProject?.description ??
+                      "No description found...",
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

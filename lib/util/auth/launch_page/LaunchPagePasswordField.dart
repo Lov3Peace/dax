@@ -7,7 +7,8 @@ import 'package:flutter_application_1/util/auth/LoginRes.dart';
 import 'package:flutter_application_1/util/auth/launch_page/RiveLoadingAnimation.dart';
 import 'package:flutter_application_1/util/auth/registerForm.dart';
 import 'package:flutter_application_1/util/providers/FeedSocketIoProvider.dart';
-import 'package:flutter_application_1/util/providers/projectProvider.dart';
+import 'package:flutter_application_1/util/providers/TeamSocketIoProvider.dart';
+import 'package:flutter_application_1/util/providers/ProjectProvider.dart';
 import 'package:flutter_application_1/util/providers/userAuthProvider.dart';
 import 'package:flutter_application_1/util/providers/userProvider.dart';
 import 'package:flutter_application_1/util/socket_io/socket_io_client.dart';
@@ -39,6 +40,8 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
   late UserProvider _userProvider;
   late UserAuthProvider _userAuthProvider;
   late ProjectProvider _projectProvider;
+  late FeedSocketIoProvider _feedSocketIoProvider;
+  late TeamSocketIoProvider _teamSocketIoProvider;
 
   @override
   void initState() {
@@ -47,6 +50,8 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
     _userProvider = context.read<UserProvider>();
     _userAuthProvider = context.read<UserAuthProvider>();
     _projectProvider = context.read<ProjectProvider>();
+    _feedSocketIoProvider = context.read<FeedSocketIoProvider>();
+    _teamSocketIoProvider = context.read<TeamSocketIoProvider>();
   }
 
   @override
@@ -74,6 +79,8 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
               });
           widget.passwordFocusNode.requestFocus();
         } else {
+          _feedSocketIoProvider.enableFeed();
+          _teamSocketIoProvider.enableTeams();
           _userProvider.initUserData(res);
           _projectProvider.initProjectData(_userProvider.username);
           // Navigate to Dashboard
@@ -115,6 +122,8 @@ class _LaunchPagePasswordFieldState extends State<LaunchPagePasswordField> {
                       });
                   widget.passwordFocusNode.requestFocus();
                 } else {
+                  _feedSocketIoProvider.enableFeed();
+                  _teamSocketIoProvider.enableTeams();
                   _userProvider.initUserData(res);
                   _projectProvider.initProjectData(_userProvider.username);
                   // Navigate to Dashboard

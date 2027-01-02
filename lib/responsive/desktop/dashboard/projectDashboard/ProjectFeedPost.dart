@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_application_1/util/imports.dart';
+import 'package:flutter_application_1/util/providers/TeamSocketIoProvider.dart';
+import 'package:flutter_application_1/util/providers/ProjectProvider.dart';
 import 'package:flutter_application_1/util/ui/CarbonCircleAvatar.dart';
+import 'package:provider/provider.dart';
 import 'package:readmore/readmore.dart';
 
 class ProjectFeedPost extends StatefulWidget {
@@ -22,6 +25,13 @@ class ProjectFeedPost extends StatefulWidget {
 class _ProjectFeedPostState extends State<ProjectFeedPost> {
   @override
   Widget build(BuildContext context) {
+    final teamSocketIoProvider = context.watch<TeamSocketIoProvider>();
+    final projectProvider = context.watch<ProjectProvider>();
+    final pid = projectProvider.selectedProject?.id;
+    final teammatesOnline = teamSocketIoProvider.teammatesOnline;
+    bool userIsOnline =
+        teammatesOnline[pid]?.contains(widget.username) ?? false;
+    print("ProjectFeedPost => Teammates Online: $teammatesOnline");
     return Column(
       // crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -36,7 +46,10 @@ class _ProjectFeedPostState extends State<ProjectFeedPost> {
               children: [
                 Padding(
                   padding: EdgeInsets.only(right: max(10, 1.w(context))),
-                  child: CarbonCircleAvatar(width: max(40, 2.5.w(context))),
+                  child: CarbonCircleAvatar(
+                      username: widget.username,
+                      statusColor: userIsOnline ? green : red,
+                      width: max(40, 2.5.w(context))),
                 ),
                 Text(
                   widget.username,

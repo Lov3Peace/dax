@@ -170,7 +170,8 @@ class _MessagesState extends State<Messages> {
                                         child: ChatWindow(
                                           conversationId:
                                               conversation.conversationId,
-                                          username: conversation.username,
+                                          recipientUsername:
+                                              conversation.username,
                                           onClose: () {
                                             Navigator.of(dialogContext).pop();
                                           },
@@ -191,24 +192,9 @@ class _MessagesState extends State<Messages> {
                                     Stack(
                                       children: [
                                         CarbonCircleAvatar(
+                                          username: conversation.username,
+                                          statusColor: online ? green : red,
                                           width: 34,
-                                        ),
-                                        Positioned(
-                                          bottom: 0,
-                                          right: 0,
-                                          child: Container(
-                                            width: 8,
-                                            height: 8,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: online
-                                                  ? Colors.greenAccent
-                                                  : Colors.grey,
-                                              border: Border.all(
-                                                color: deckColor,
-                                              ),
-                                            ),
-                                          ),
                                         ),
                                       ],
                                     ),

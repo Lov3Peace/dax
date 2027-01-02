@@ -6,7 +6,7 @@ import "package:flutter_application_1/responsive/desktop/util/stagger_load.dart"
 import "package:flutter_application_1/util/imports.dart";
 import "package:flutter_application_1/util/logger/CarbonLogger.dart";
 import "package:flutter_application_1/util/providers/FeedSocketIoProvider.dart";
-import "package:flutter_application_1/util/providers/projectProvider.dart";
+import "package:flutter_application_1/util/providers/ProjectProvider.dart";
 import "package:flutter_application_1/util/providers/userProvider.dart";
 import "package:flutter_application_1/util/socket_io/socket_io_client.dart";
 import "package:flutter_application_1/util/ui/pillButton.dart";
